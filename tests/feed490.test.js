@@ -1,0 +1,153 @@
+import "./fixture-env.js";
+import {signupBody,verifyBody,record} from "./setup.js";
+import test from "node:test";
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+import vm from "node:vm";
+import {createServer} from "node:http";
+const {handler}=await import("../apps/api/src/server.js");
+const {feed}=await import("../apps/api/src/modules/recommend/feed.js");
+const {draft}=await import("../apps/api/src/modules/recommend/journey.js");
+const {search}=await import("../apps/api/src/modules/search/index.js");
+const {catalogue}=await import("../apps/api/src/modules/content/index.js");
+const {catalogueRows}=await import("../apps/api/src/infrastructure/db.js");
+const {activityFor,expose,samples}=await import("../apps/api/src/modules/recommend/observations.js");
+const tags=await import("../apps/api/src/modules/tags/index.js");
+const ctx=vm.createContext({console});
+vm.runInContext(readFileSync("apps/web/public/vendor/react.production.min.js","utf8"),ctx);
+globalThis.React=ctx.React;
+const {Feed,visited,searched,renewFeed}=await import("../apps/web/src/features/feed.js");
+const ago=days=>new Date(Date.now()-days*86400000).toISOString();
+const row=(f,id)=>f.analysis.find(x=>x.id===id);
+const section=(f,title)=>f.sections.find(x=>x.title===title)?.ids||[];
+
+test("interest older than 90 days leaves recommendations; recent and undated interest stays",async()=>{
+  const read=day=>feed({recent:["demo-g2"],seenAt:day==null?{}:{"demo-g2":ago(day)}});
+  for(const day of [1,89,null])assert.ok(row(await read(day),"demo-g2").behavior>0.99,String(day));
+  const old=await read(91);
+  assert.equal(row(old,"demo-g2").behavior,null);
+  assert.equal(section(old,"최근 관심사와 비슷한 곳").length,0);
+  const word=day=>feed({searches:["한지"],searchAt:{한지:ago(day)}});
+  assert.ok((await word(1)).theme);
+  assert.equal((await word(91)).theme,null);
+});
+test("the newest favorites are the reference and the newest 200 are read",async()=>{
+  const items=await catalogue(),last=items.slice(-4).map(p=>p.id),first=items.slice(0,6).map(p=>p.id);
+  const f=await feed({favs:[...first,...last]});
+  for(const id of last)assert.ok(row(f,id).similar>0.999,id);
+  const many=await feed({favs:[...Array.from({length:230},(_,i)=>"missing-"+i),...last]});
+  for(const id of last)assert.ok(row(many,id).similar>0.999,id);
+});
+test("places like a hidden place fall in the discovery section too",async()=>{
+  const all=tags.publicTags().tags,id=n=>all.find(t=>t.name===n).id;
+  tags.change({revision:tags.publicTags().revision,action:"relation",from:id("도자기"),to:id("한옥"),type:"관련 개념"});
+  const title="새로운 취향 발견";
+  const before=section(await feed({tags:["도자기"]}),title);
+  const after=section(await feed({tags:["도자기"],hidden:["demo-s3"]}),title);
+  assert.equal(before[0],"demo-j1");assert.ok(!before.includes("demo-s3"));
+  assert.notEqual(after[0],"demo-j1");assert.ok(after.includes("demo-j1"));
+});
+test("a journey reads slots through the given source",async()=>{
+  const pool=[1,2].map(i=>({id:"p"+i,name:"p"+i,group:i===1?"액티비티":"관광지",region:"서울",lat:37,lng:127+i/100,visit:"예약",
+    demo:true,products:[{type:"체험",duration:60}],hours:null}));
+  const items=(await catalogue()).filter(p=>p.visit==="예약"&&p.region);
+  const asked=[];
+  await draft([...items,...pool],[],"2030-01-07",1,async(id,date)=>{asked.push([id,date]);return [{time:"10:00",remaining:3}];});
+  assert.ok(asked.length>0);
+  assert.ok(asked.every(x=>x[1]==="2030-01-07"));
+});
+test("one place is read by id and search accepts a loaded catalogue",async()=>{
+  const seen=[],pool={query:async(sql,args)=>{seen.push([sql,args]);return [[]];}};
+  await catalogueRows(false,pool);await catalogueRows(false,pool,"x");
+  assert.ok(!seen[0][0].includes("p.service_id=?"));assert.deepEqual(seen[0][1],[]);
+  assert.match(seen[1][0],/WHERE p\.is_demo=0 AND p\.service_id=\? ORDER BY/);assert.deepEqual(seen[1][1],["x"]);
+  const flags=await catalogueRows(false,{query:async()=>[["0","1",0,1].map(suspended=>({id:"x",suspended}))]});
+  assert.deepEqual(flags.map(x=>x.suspended),[false,true,false,true]);
+  const items=await catalogue();
+  assert.deepEqual((await search({manual:true},items)).results,(await search({manual:true})).results);
+  assert.equal((await search({manual:true},items.slice(0,2))).results.length,2);
+});
+test("SQL flags sent as text do not mark every review as a booked visit",async()=>{
+  const {reviews}=await import("../apps/api/src/infrastructure/tables/voices.js");
+  const rows=[null,"booked"].map((recordId,i)=>({review_id:i,service_id:"flag"+i,score:"4.0",recordId,is_hidden:0,phone:0,created_at:new Date()}));
+  const loaded=await reviews.load({query:async sql=>[sql.includes("FROM review r")?rows:[]]});
+  assert.deepEqual(loaded.map(([,x])=>[x.score,x.verified,x.kind]),[[4,false,"일반 방문"],[4,true,"예약 인증"]]);
+});
+test("activity memory is bounded and reloads are not repeated visits",async()=>{
+  await record("repeat","a","view");await record("repeat","a","view");await record("repeat","b","view");await record("repeat","a","click");
+  assert.deepEqual(activityFor("repeat").map(x=>x.id+x.action),["aview","bview","aclick"]);
+  for(let i=0;i<250;i++)await record("busy","p"+i,"click");
+  assert.equal(activityFor("busy").length,200);assert.equal(activityFor("busy").at(-1).id,"p249");
+  const result={analysis:[{id:"a"}],baseline:["a"],sections:[{title:"t",ids:Array(40).fill("a")}]};
+  for(let i=0;i<10;i++)expose("busy",{...result,sections:[{...result.sections[0],title:"t"+i}]});
+  assert.equal(samples("busy").length,60);
+  for(let i=0;i<2000;i++)await record("member"+i,"a","click");
+  assert.equal(activityFor("busy").length,0);assert.equal(activityFor("member1999").length,1);
+});
+test("short feed response, full default and consent for activity",async t=>{
+  const server=createServer(handler);await new Promise(ok=>server.listen(0,"127.0.0.1",ok));t.after(()=>server.close());
+  const base="http://127.0.0.1:"+server.address().port+"/api/";
+  let cookie="";
+  const call=async(path,body)=>{
+    const r=await fetch(base+path,{method:body?"POST":"GET",headers:{"Content-Type":"application/json",cookie,"X-Personalization":"on"},body:body&&JSON.stringify(body)});
+    const set=r.headers.get("set-cookie");if(set?.startsWith("nadeuri_session"))cookie=set.split(";")[0];
+    const data=await r.json();assert.ok(r.ok,JSON.stringify(data));return data;
+  };
+  const full=await call("feed",{tags:["한지"]}),short=await call("feed",{tags:["한지"],summary:true});
+  assert.deepEqual(Object.keys(full),["sections","theme","plan","analysis","baseline","tagIds"]);
+  assert.deepEqual(short,{sections:full.sections,theme:full.theme,plan:full.plan});
+  const user={id:"feed490",password:"FeedCheck490",nickname:"feed490",email:"feed490@example.test",terms:true,privacy:true};
+  const made=await call("register",await signupBody(base,user));
+  await call("verify",verifyBody(made,user.password));
+  const me=await call("login",user);
+  await call("preferences",{tags:["한지"]});await call("preferences/consent",{enabled:false,version:3});
+  await call("places/demo-g1");await call("activity",{id:"demo-g1",action:"click"});
+  assert.equal(activityFor(me.id).length,0);
+  await call("preferences/consent",{enabled:true,version:3,base:(await fetch(base+"preferences",{headers:{cookie}})).headers.get("x-consent-revision")});
+  await call("places/demo-g1");
+  assert.deepEqual(activityFor(me.id).map(x=>x.action),["view"]);
+});
+
+const storage=new Map();
+globalThis.localStorage={getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v)};
+globalThis.sessionStorage={getItem:()=>null};
+const read=k=>JSON.parse(storage.get("nadeuri-v1:"+k));
+test("visit and search times are kept only for the 20 latest entries",()=>{
+  storage.set("nadeuri-v1:consent:guest",'"on-3"');
+  storage.set("nadeuri-v1:seenAt:guest",JSON.stringify(Object.fromEntries(Array.from({length:1200},(_,i)=>["old"+i,ago(1)]))));
+  let recent=[];
+  for(let i=0;i<30;i++)recent=visited(null,recent,"p"+i);
+  recent=visited(null,recent,"p20");
+  assert.equal(recent.length,20);assert.equal(recent[0],"p20");assert.equal(new Set(recent).size,20);
+  assert.deepEqual(read("recent"),recent);
+  assert.deepEqual(Object.keys(read("seenAt:guest")).sort(),[...recent].sort());
+  for(let i=0;i<30;i++)searched(null,["t"+i]);
+  assert.equal(read("searches:guest").length,20);
+  assert.deepEqual(Object.keys(read("searchAt:guest")).sort(),read("searches:guest").sort());
+});
+test("quick view keeps the list and pressing discover again asks once",async t=>{
+  storage.clear();
+  storage.set("nadeuri-v1:impressions:guest",JSON.stringify(Object.fromEntries(Array.from({length:3000},(_,i)=>["shown"+i,2]))));
+  storage.set("nadeuri-v1:seenAt:guest",JSON.stringify(Object.fromEntries(Array.from({length:3000},(_,i)=>["old"+i,ago(1)]))));
+  const sent=[],real=globalThis.fetch;t.after(()=>{globalThis.fetch=real;});
+  globalThis.window??={dispatchEvent(){}};
+  let fail=false;
+  globalThis.fetch=async(url,o)=>{sent.push(o.body);return fail?{ok:false,status:500,json:async()=>({error:"x"})}:{ok:true,status:200,json:async()=>({sections:[],theme:null,plan:null})};};
+  const wait=()=>new Promise(ok=>setTimeout(ok,5));
+  const s={items:[],recent:["a"],favs:[],prefs:{enabled:true,tags:[]},region:"전체",category:"전체",visit:"전체",detail:null};
+  const f=new Feed({s});f.setState=(v,cb)=>{f.state={...f.state,...v};cb?.();};
+  const next=async patch=>{const old=f.props;f.props={s:{...old.s,...patch}};f.componentDidUpdate(old);await wait();};
+  await f.load();assert.equal(sent.length,1);
+  assert.ok(sent[0].length<64000);
+  const body=JSON.parse(sent[0]);
+  assert.equal(body.summary,true);assert.deepEqual(body.seenAt,{});assert.equal(Object.keys(body.impressions).length,200);assert.ok(body.impressions.shown2999);
+  await next({detail:{place:{id:"b"}},recent:["b","a"]});assert.equal(sent.length,1);
+  await next({detail:null,prefs:{enabled:true,tags:[]}});assert.equal(sent.length,1);
+  renewFeed();await next({});assert.equal(sent.length,2);renewFeed();await next({});assert.equal(sent.length,2);
+  await next({detail:{place:{id:"b"}},recent:["b","a"]});await next({detail:null});assert.equal(sent.length,2);
+  await next({prefs:{enabled:true,tags:["한지"]}});assert.equal(sent.length,3);
+  await next({items:[]});assert.equal(sent.length,3);
+  renewFeed();await next({items:[]});assert.equal(sent.length,4);
+  fail=true;await next({region:"서울"});assert.equal(sent.length,5);assert.ok(f.state.error);
+  fail=false;await next({recent:["b","a"]});assert.equal(sent.length,6);assert.equal(f.state.error,"");
+});

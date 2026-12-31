@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+.venv/
+.env*
+*.csv
+*.gz
+*.zip
+*.npy
+*.safetensors
+*.log
+*.json
+lora_v2/
+benchmark_results*/
+.DS_Store

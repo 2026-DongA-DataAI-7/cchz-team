@@ -1,0 +1,93 @@
+/* 여행 도우미 라니. 그림은 assets/rani, 동작은 features/rani.js에 있다. */
+.rani { flex: none; padding: 0; border: 0; border-radius: 12px; background: none; cursor: pointer; line-height: 0; }
+.rani:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.rani-sprite { display: block; height: 160px; aspect-ratio: 240 / 330; background-repeat: no-repeat; background-position: 0 0; }
+.ai-window:focus { outline: none; }
+.rani-face { flex: none; display: block; border-radius: 50%; background: #dbe7f8; }
+.rani-title { display: flex; align-items: center; gap: 11px; }
+.rani-title .rani-face { width: 44px; height: 44px; }
+.rani-hello { display: flex; align-items: center; gap: 16px; }
+.rani-say { position: relative; flex: 1; min-width: 0; padding: 15px 20px; border-radius: 14px; background: var(--brand-soft); word-break: keep-all; }
+.rani-say::before { content: ""; position: absolute; left: -9px; top: 50%; margin-top: -9px; border: 9px solid transparent; border-left: 0; border-right-color: var(--brand-soft); }
+.ai-window .rani-say h2 { margin: 0; color: #1e293b; font-size: 21px; line-height: 1.45; }
+.ai-window .rani-say h2 span { display: block; }
+.ai-window .rani-say p { margin: 8px 0 0; padding: 0; background: none; color: #64748b; font-size: 15px; }
+.rani-talk { display: flex; align-items: center; gap: 14px; }
+.rani-talk .rani-sprite { height: 130px; }
+.ai-window .rani-talk .rani-say { padding: 14px 16px; }
+.ai-window .rani-talk .rani-say p { margin: 0; color: #1e293b; }
+.rani-next > div { display: flex; flex-wrap: wrap; gap: 8px; }
+.rani-next .btn { max-width: 100%; white-space: normal; text-align: left; overflow-wrap: anywhere; }
+/* 크게 확대해 폭이 아주 좁으면 말풍선을 라니 아래에 둔다. */
+@media (max-width: 260px) {
+  .rani-talk { flex-direction: column; align-items: stretch; }
+  .rani-talk .rani-say::before { display: none; }
+}
+/* 결과 카드, 라니의 버튼, 로그인 안내가 자리를 넓히며 나온다. 시간은 features/reveal.js와 같다. */
+.ai-drop, .rani-next, .ai-login { display: grid; }
+.rani-next { margin-top: 10px; }
+.ai-drop > div, .rani-next > div, .ai-login > div { min-width: 0; min-height: 0; }
+.drop { animation: drop-in 420ms ease-out backwards; }
+.drop > div { animation: drop-clip 420ms backwards; animation-delay: inherit; }
+@keyframes drop-clip { from, to { overflow: hidden; } }
+@keyframes drop-in { from { grid-template-rows: 0fr; opacity: 0; visibility: hidden; } to { grid-template-rows: 1fr; opacity: 1; visibility: visible; } }
+@media (prefers-reduced-motion: reduce) { .drop, .drop > div { animation: none; } }
+
+body .assistant-button { gap: 10px; padding: 5px 18px 5px 5px; font-weight: 600; }
+.assistant-button .rani-face { width: 48px; height: 48px; }
+/* 창을 접으면 라니 얼굴만 남긴다. */
+body .app-on .assistant-button.folded { width: 56px; min-width: 0; height: 56px; padding: 0; border: 2px solid var(--brand); border-radius: 50%; background: #dbe7f8; }
+.assistant-button.folded span { display: none; }
+.assistant-button.folded .rani-face { width: 52px; height: 52px; }
+@media (max-width: 768px) {
+  body .app-on .assistant-button { width: 56px; height: 56px; border: 2px solid var(--brand); background: #dbe7f8; }
+  .assistant-button .rani-face { width: 52px; height: 52px; }
+  body .assistant-button.away:not(:focus-visible) { visibility: hidden; opacity: 0; transform: translateY(16px); transition: transform .2s, opacity .2s, visibility .2s; }
+  .rani-hello { gap: 14px; }
+  .rani-hello .rani-sprite { height: 140px; }
+  .rani-say { padding: 14px; }
+  .ai-window .rani-say h2 { font-size: 17px; }
+  .ai-window .rani-say p { font-size: 14px; }
+}
+
+/* 여행 도우미의 일정 초안. 줄마다 번호, 분류 아이콘, 이름과 분류, 식사·숙소 표시, 빼기 버튼이 있다. */
+.ai-confirm .ai-dayhead { margin-top: 4px; color: #1e293b; font-size: 13px; font-weight: 700; }
+.ai-stop { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto auto; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid #e2e8f0; border-radius: 10px; background: #fff; }
+.ai-stop.role { border-color: var(--brand-soft); background: var(--brand-soft); }
+.ai-no { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--brand); color: #fff; font-size: 12px; font-weight: 700; line-height: 1; }
+.ai-ico { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 9px; background: var(--brand-soft); color: var(--brand); overflow: hidden; }
+.ai-ico img { width: 100%; height: 100%; object-fit: cover; }
+.ai-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.ai-depart { display: inline-flex; align-items: center; gap: 6px; color: #64748b; font-size: 13px; }
+.ai-depart select { min-height: 34px; padding: 4px 8px; border: 1px solid #cbd5e1; border-radius: 8px; background: #fff; color: #1e293b; font: inherit; font-weight: 600; font-variant-numeric: tabular-nums; }
+.ai-depart select:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+/* 손가락으로 누르는 기기: 글자가 16px보다 작으면 아이폰 Safari가 누를 때 화면을 키운다. */
+@media (hover: none) and (pointer: coarse) { .ai-depart select { font-size: 16px; } }
+.ai-name small, .ai-role { font-variant-numeric: tabular-nums; }
+.ai-stop.role .ai-ico { background: #fff; }
+.ai-name { display: grid; gap: 2px; min-width: 0; }
+.ai-name .textlink { justify-self: start; margin: 0; padding: 0; font-weight: 600; text-align: left; overflow-wrap: anywhere; }
+.ai-name small { color: #64748b; font-size: 12px; }
+.ai-role { padding: 3px 9px; border-radius: 999px; background: #fff; color: var(--brand); font-size: 12px; font-weight: 600; white-space: nowrap; }
+.ai-role { grid-column: 4; }
+.ai-remove { grid-column: 5; display: grid; place-items: center; width: 34px; height: 34px; padding: 0; border: 1px solid #e2e8f0; border-radius: 8px; background: #fff; color: #dc2626; cursor: pointer; }
+.ai-remove:hover { border-color: #dc2626; color: #b91c1c; }
+.ai-remove:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+/* 좁으면 식사·숙소 표시와 시각을 이름 아래로 내려 이름이 눌리지 않게 한다. */
+@media (max-width: 480px) {
+  .ai-stop { grid-template-columns: auto auto minmax(0, 1fr) auto; }
+  .ai-no, .ai-ico, .ai-remove { grid-row: 1 / span 2; }
+  .ai-name { grid-column: 3; grid-row: 1; }
+  .ai-stop:not(.role) .ai-name { grid-row: 1 / span 2; }
+  .ai-role { grid-column: 3; grid-row: 2; justify-self: start; }
+  .ai-remove { grid-column: 4; }
+}
+/* 아주 좁으면 사진을 빼고 이름에 자리를 준다. */
+@media (max-width: 360px) {
+  .ai-stop { grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px; padding: 8px; }
+  .ai-ico { display: none; }
+  .ai-name, .ai-role { grid-column: 2; }
+  .ai-remove { grid-column: 3; }
+}
+/* 힘들다는 말과 함께 물은 여행 질문의 답 위에 붙는 상담전화 한 줄 */
+.ai-care { margin: 0 0 10px; padding: 0 0 10px; border-bottom: 1px solid var(--line); font-weight: 600; }

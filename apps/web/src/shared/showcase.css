@@ -1,0 +1,128 @@
+/* 이름 옆의 휘장과 칭호, 그리고 고르는 창. 내용은 features/showcase.js에 있다. */
+/* 쓰는 자리마다 크기(--rim)와 여백만 정한다. 그림의 양옆은 비어 있어서 그만큼 당긴다. */
+.framed {--rim:190px;position:relative;display:block;flex:none;width:var(--rim);height:var(--rim);margin:-10px calc(var(--rim)*-.14) -8px}
+.framed .rim {position:absolute;inset:0;width:100%;height:100%;max-width:none;filter:drop-shadow(0 calc(var(--rim)*.01) calc(var(--rim)*.011) rgb(20 16 12/.5))}
+/* 사진이 들어가는 구멍의 자리. 휘장 그림의 구멍이 달라지면 여기만 고친다. */
+.framed .face4,.who392 .framed .face4 {position:absolute;left:25%;top:25%;width:50%;height:50%}
+/* 사진이 테두리 안쪽으로 깊이 들어간 것처럼 가장자리에 그늘을 준다. */
+.framed .face4::after {content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;background:radial-gradient(circle at 50% 56%,transparent 52%,rgb(20 16 12/.18) 64%,rgb(20 16 12/.5) 71%);box-shadow:inset 0 calc(var(--rim)*.032) calc(var(--rim)*.036) rgb(20 16 12/.5),inset 0 calc(var(--rim)*-.011) calc(var(--rim)*.018) rgb(255 255 255/.4)}
+/* 화면 오른쪽 위의 프로필과 그 메뉴 */
+.head-account .framed {--rim:78px;margin-block:-16px}
+.menuWho42 .framed {--rim:132px;margin-block:-8px}
+.menuWho42 .wornNames > span {white-space:normal}
+.menuWho42 .wornNames img {flex:none}
+/* 이 너비부터 프로필이 검색창 바로 아래에 온다. 장식이 검색창에 닿지 않게 줄이고 조금 내린다. */
+@media screen and (max-width:1150px) {
+  .head-account .framed {--rim:54px;top:5px;margin-block:-9px}
+}
+/* 휴대폰에서는 그림의 빈 자리가 화면 밖으로 나가지 않게 오른쪽을 덜 당긴다. */
+@media screen and (max-width:780px) {
+  .head-account .framed {margin-inline:-7px 0}
+}
+
+.wornNames {display:inline-flex;flex-wrap:wrap;gap:5px;align-items:center;max-width:100%}
+.wornBadge,.wornHonor {display:inline-flex;align-items:center;gap:4px;padding:2px 10px 2px 4px;border:1px solid;border-radius:20px;font-size:13px;font-weight:700;line-height:1.45;white-space:nowrap}
+.wornNames img,.review .wornNames img {width:24px;height:24px;margin:-3px 0;border-radius:0;object-fit:contain}
+.tier0 {background:#eceff3;border-color:#aab3bf;color:#3c4653}
+.tier1 {background:#fbe6d8;border-color:#d08a5c;color:#7c3a10}
+.tier2 {background:#eef2f7;border-color:#b4c0ce;color:#43546a}
+.tier3 {background:#ffefbd;border-color:#e2ae26;color:#6b4800}
+.tier4 {background:#daf5ef;border-color:#5fbcae;color:#0f5f53}
+.tier5 {background:#d8f5e6;border-color:#0f9a65;color:#075c3b}
+.tier6 {background:#dff0ff;border-color:#57b2f5;color:#0d4f86}
+.tier7 {background:#1c46a8;border-color:#1c46a8;color:#fff}
+.tier8 {background:#17181f;border-color:#e0b04a;color:#ffe3a0}
+.tier9 {background:#b01220;border-color:#e0b04a;color:#fff0c4}
+.wornHonor {background:#fff6dc;border-color:#e9c25a;color:#7a5200}
+.wornHonor.top {background:#0f2a5c;border-color:#e2b23a;color:#ffe49a}
+
+.who392 .wornNames {justify-content:center;margin-top:8px}
+.whoButtons {display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.memberGrid .who392 .whoButtons .btn {padding:6px 11px}
+
+.wearBox {width:min(940px,calc(100vw - 32px));max-width:none;max-height:calc(100dvh - 32px);padding:0;overflow:hidden;color:#1e293b;text-align:left;word-break:keep-all}
+.wearBox[open] {display:flex;flex-direction:column}
+.wearBox::backdrop {background:rgb(15 30 55/.5)}
+.wearBox > header {display:flex;align-items:center;justify-content:space-between;padding:14px 16px 14px 24px;border-bottom:1px solid #e2e8f0}
+.wearBox h2 {margin:0;font-size:21px}
+.wearShut {display:grid;place-items:center;width:44px;height:44px;border-radius:10px;color:#64748b}
+.wearMain {display:grid;grid-template-columns:262px minmax(0,1fr);flex:1;min-height:0}
+.wearLook {display:flex;flex-direction:column;align-items:center;gap:12px;padding:22px 20px;overflow:auto;background:var(--brand-soft);text-align:center}
+.wearLook h3 {align-self:flex-start;margin:0;font-size:14px;color:#64748b}
+.wearLook > .face4 {width:116px;height:116px;margin:20px 0}
+.wearLook .framed {--rim:226px;margin-block:-12px}
+.wearWho strong {display:block;margin-bottom:8px;font-size:20px;line-height:1.2}
+.wearBox .wearWho .wornNames {margin-top:0}
+.wearBox .wearReview .wornNames {justify-content:flex-start;margin-top:0}
+.wearLook small {font-size:14px;color:#64748b}
+.wearReview {width:100%;margin-top:auto;text-align:left}
+.wearReview > div {margin-top:8px;padding:12px 8px;border:1px solid #dce3e9;border-radius:12px;background:#fff}
+.wearReview strong {display:block;margin-bottom:6px;font-size:15px}
+.wearReview i {display:block;height:8px;margin-top:10px;border-radius:8px;background:#e8edf4}
+.wearReview i + i {width:62%;margin-top:7px}
+.wearPick {display:flex;flex-direction:column;min-width:0;min-height:0}
+.wearTabs {display:flex;gap:6px;padding:0 24px;border-bottom:1px solid #dce3e9}
+.wearTabs button {margin-bottom:-1px;padding:15px 16px 12px;border-bottom:3px solid transparent;font-size:17px;font-weight:700;color:#64748b}
+.wearTabs button[aria-selected=true] {border-color:var(--brand);color:var(--brand)}
+.wearBox .wearTabs button:focus-visible {outline-offset:-3px}
+.wearTabs span {margin-left:5px;font-size:14px;font-weight:600}
+.wearPanel {flex:1;height:506px;min-height:0;padding:16px 24px 20px;overflow:auto}
+.wearPanel > p {margin:0 0 12px;font-size:14px;color:#64748b}
+.wearGrid {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.wearItem {position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;min-height:128px;padding:8px 6px 10px;border:1px solid #dce3e9;border-radius:12px;background:#fff;text-align:center;cursor:pointer}
+.wearItem input {position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:inherit}
+.wearItem img {width:74px;height:74px;object-fit:contain}
+.wearItem b {font-size:15px;line-height:1.35}
+.wearItem small {font-size:13px;line-height:1.35;color:#64748b}
+.wearItem:has(input:checked) {border-color:var(--brand);background:var(--brand-soft);box-shadow:inset 0 0 0 1px var(--brand)}
+.wearItem:has(input:focus-visible) {outline:2px solid var(--brand);outline-offset:2px}
+.wearItem.locked {background:#f7f9fc;cursor:default}
+.wearItem.locked img {filter:grayscale(1);opacity:.4}
+.wearItem.locked b {color:#64748b}
+.wearMark {position:absolute;right:8px;top:8px;display:grid;place-items:center;width:22px;height:22px;color:#64748b}
+.wearMark.on {border-radius:50%;background:var(--brand);color:#fff}
+.wearNone {width:50px;height:50px;margin:12px;border:2px dashed #a9b8cb;border-radius:50%}
+.wearGrid.honor .wearItem {justify-content:flex-start;min-height:206px;padding:12px 6px}
+.wearGrid.honor img {width:106px;height:106px;margin-bottom:6px}
+.wearGrid.honor .locked img {filter:grayscale(.85);opacity:.5}
+.wearGrid.honor .wearNone {width:80px;height:80px;margin:13px auto 19px}
+.wearBar {width:calc(100% - 20px);height:6px;margin-top:6px;border-radius:6px;background:#dde5ee;overflow:hidden}
+.wearBar i {display:block;height:100%;border-radius:6px;background:var(--brand)}
+.wearBox > footer {display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px;padding:14px 24px;border-top:1px solid #e2e8f0}
+.wearBox > footer span {flex:1;color:#b42318;font-size:14px}
+.wearBox > footer .btn {min-height:44px;padding:10px 22px;font-size:15px}
+@media(max-width:768px) {
+  .wearBox {width:100vw;max-height:92dvh;margin:auto 0 0;border-width:1px 0 0;border-radius:14px 14px 0 0}
+  .wearBox > header {padding:6px 8px 6px 16px}
+  .wearMain {display:flex;flex-direction:column}
+  .wearLook {flex:none;flex-direction:row;gap:16px;padding:12px 20px;text-align:left}
+  .wearLook > h3,.wearReview {display:none}
+  .wearLook > .face4 {width:72px;height:72px;margin:0}
+  .wearLook .framed {--rim:134px;margin-block:-10px}
+  .wearWho {min-width:0}
+  .wearWho strong {margin-bottom:5px;font-size:18px}
+  .wearBox .wearWho .wornNames {justify-content:flex-start}
+  .wearPick {flex:1}
+  .wearTabs {gap:0;padding:0}
+  .wearTabs button {flex:1;padding:12px 8px 9px}
+  .wearPanel {height:auto;padding:14px 16px}
+  .wearGrid {grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .wearGrid.honor {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .wearBox > footer {padding:12px 16px}
+  .wearBox > footer span:not(:empty) {flex:0 0 100%}
+  .wearBox > footer span:empty {display:none}
+  .wearBox > footer .btn {flex:1}
+}
+/* 마이페이지가 한 줄로 바뀌는 너비. 로그아웃은 오른쪽 위에 두고 이름에 자리를 준다. */
+@media(max-width:850px) {
+  .memberNav {position:relative}
+  .memberNav .who392 {grid-column:1/-1}
+  .memberNav .exit392 {position:absolute;right:12px;top:10px;width:auto;white-space:nowrap}
+  .whoName {flex:1;min-width:0}
+  .whoName strong {padding-right:84px}
+  .who392 .wornNames,.whoButtons {justify-content:flex-start}
+  .who392 .wornNames > span {white-space:normal}
+  .who392 .wornNames img {flex:none}
+  .whoButtons {flex:0 0 100%}
+  .who392 .framed {--rim:142px;margin-block:-8px}
+}

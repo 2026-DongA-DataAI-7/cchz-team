@@ -1,0 +1,1 @@
+import {copyFile} from 'node:fs/promises';for(const x of ['react','react-dom'])await copyFile(`node_modules/${x}/umd/${x}.production.min.js`,`apps/web/public/vendor/${x}.production.min.js`);console.log('React vendor updated. Run npm run build.');

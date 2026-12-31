@@ -1,0 +1,321 @@
+/* 지역 고르기: 그림 지도, 지역 단추, 여행 탐색의 단계, 지도 탐색의 지역 이름. */
+/* 지도 칸. 자리와 크기는 .rg-side가 정하고, 다가가는 동안에만 .rg-frame이 그 위에서 커진다(region/map.js). */
+.rg-side {position:relative;z-index:2;box-sizing:content-box;max-width:calc(100% - 14px);padding:7px;aspect-ratio:var(--ratio)}
+.rg-frame {position:absolute;inset:0;box-sizing:border-box;padding:6px;border:1px solid #d9c39b;border-radius:18px;background:#fffaf0}
+.rg-view {position:relative;width:100%;height:100%;overflow:hidden;border-radius:12px;background:#a7dbec}
+/* 움직임을 줄인 화면의 공통 규칙(styles.css)은 모든 값을 아주 짧게 전환시킨다. 바뀐 크기를 바로 재야 하므로 여기서는 전환을 끈다. */
+.rg-pick,.rg-side,.rg-frame,.rg-view,.rg-lay {transition-property:none}
+.rg-lay {position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none}
+.rg-lay > * {position:absolute;inset:0;display:block;width:100%;height:100%}
+.rg-land {visibility:hidden}
+.rg-view:not([data-near]) .rg-korea,.rg-view[data-near] .rg-land {pointer-events:auto}
+.rg-names {opacity:var(--names,1)}
+.rg-over {opacity:0;transition:opacity .35s}
+.parts .rg-over {opacity:1}
+.rg-view.moving .rg-lay {will-change:transform,opacity}
+/* 다가가는 동안에는 시도 그림의 네모난 가장자리가 드러나지 않게 둘레를 옅게 한다. */
+.rg-view.moving .rg-land {mask:url(/assets/region/edge.webp) 0 0/100% 100%}
+.rg-korea .rg-sod {opacity:var(--sod,1)}
+.rg-sky > div {position:absolute;left:50%;top:50%;width:34%;pointer-events:none;visibility:hidden}
+.rg-map {overflow:visible}
+.rg-map .spot {fill:transparent;cursor:pointer}
+.rg-map .spot:hover {fill:#eaffc4;fill-opacity:.42}
+.rg-near {pointer-events:none}
+.rg-near text {text-anchor:middle;font-weight:650;fill:#8a7350}
+.rg-land .rg-plate > g {transform:scale(var(--plate,1))}
+.rg-land .rg-near text {transform:scale(var(--plate,1))}
+.rg-land.few :is(.rg-near,.rg-plate:not(.on)) {display:none}
+.rg-plate {cursor:pointer}
+.rg-plate rect {fill:#fffaf0;stroke:#b8925c}
+.rg-plate .under {fill:#9b7746;stroke:none}
+.rg-plate text {text-anchor:middle;font-weight:750;fill:#4a3214}
+.rg-plate.on rect {fill:#356f2e;stroke:#f3ffdf}
+.rg-plate.on .under {fill:#1f4a1c}
+.rg-plate.on text {fill:#fff}
+.rg-plate:not(.on):hover rect:not(.under) {fill:#fff;stroke:#7a5a2c}
+.rg-sod {pointer-events:none;animation:rg-grow .28s ease-out}
+@keyframes rg-grow {from {opacity:0;transform:translateY(18px)}}
+
+.rg-buttons {display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:10px}
+.rg-buttons button {display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;padding:8px 4px 9px;border:1px solid #dce3e9;border-radius:10px;background:#fff;color:#1E293B;font:inherit;font-size:15px;font-weight:700;cursor:pointer}
+.rg-buttons svg {width:56px;height:56px}
+/* 묶음 단추는 안에 든 시도의 그림을 나란히 놓는다. */
+.rg-groups button {justify-content:center}
+.rg-pics {display:flex;justify-content:center;gap:2px;max-width:100%}
+.rg-pics svg {flex:0 1 auto;min-width:0}
+.rg-groups small {color:#64748B;font-size:13px;font-weight:500;line-height:1.1}
+.rg-buttons .all svg {width:30px;height:30px;margin:13px}
+.rg-buttons button:hover {border-color:var(--brand)}
+.rg-buttons button[aria-pressed="true"] {border-color:var(--brand);background:var(--brand-soft);color:var(--brand)}
+.rg-buttons button:focus-visible,.rg-options button:focus-visible,.rg-path button:focus-visible,.map45-region:focus-visible {outline:3px solid var(--brand);outline-offset:2px}
+
+.rg-title {position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.rg-guide {padding:22px 26px 0;border:1px solid #dce3e9;border-radius:14px;background:#fff}
+/* 고르는 순서: 여행길처럼 점과 선으로 잇는다. 지나온 길은 실선이다. */
+.rg-path {display:flex;margin:0 0 22px;padding:0 0 16px;border-bottom:1px solid #e2e8f0;list-style:none}
+.rg-path li {flex:1;min-width:0}
+.rg-path li > * {display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;box-sizing:border-box;width:100%;padding:0;border:0;border-radius:8px;background:none;color:#64748B;font:inherit;text-align:left}
+.rg-path i {display:grid;place-items:center;flex:none;box-sizing:border-box;width:26px;height:26px;border:2px solid #cbd5e1;border-radius:50%;background:#fff;font-style:normal;font-size:13px;font-weight:700;line-height:1}
+.rg-path span {flex:none;font-size:13px;font-weight:600}
+.rg-path li > *::after {content:"";order:2;flex:1;min-width:8px;margin-right:8px;border-top:2px dashed #cbd5e1}
+.rg-path b {order:3;flex-basis:100%;overflow:hidden;padding-left:2px;color:#94a3b8;font-size:17px;text-overflow:ellipsis;white-space:nowrap}
+.rg-path .done > * {color:var(--brand);cursor:pointer}
+.rg-path .done i {border-color:var(--brand);background:var(--brand-soft)}
+.rg-path .done > *::after {border-top-style:solid;border-color:var(--brand)}
+.rg-path .done b {color:var(--brand)}
+.rg-path .now > * {color:var(--brand)}
+.rg-path .now i {border-color:var(--brand);background:var(--brand);color:#fff}
+.rg-path .now b {color:#1E293B}
+/* 마지막 단계 뒤에는 이을 길이 없으므로 자리를 남기지 않는다. 그래야 순서 줄의 양쪽 여백이 같다. */
+.rg-path li:last-child {flex:none}
+.rg-path li:last-child > * {display:grid;grid-template-columns:auto 1fr}
+.rg-path li:last-child b {grid-column:1/-1}
+.rg-path li:last-child > *::after {display:none}
+/* 모든 단계가 같은 모양이다. 왼쪽에 큰 지도, 오른쪽에 고를 것. */
+.rg-pick {display:grid;grid-template-columns:auto minmax(0,1fr);gap:30px;align-items:start}
+.rg-pick h2 {margin:0 0 14px;font-size:22px;outline:none}
+.rg-pick p {margin:0 0 16px;color:#64748B}
+.rg-actions {display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-top:18px}
+.rg-actions .btn {display:inline-flex;align-items:center;gap:6px}
+/* 지도의 비율(--ratio)에 맞춰 화면보다 길어지지 않게 너비를 정한다. */
+.rg-side {width:min(40vw,calc(clamp(380px,100vh - 380px,610px)*var(--ratio)))}
+.rg-district {display:flex;align-items:center;gap:10px;color:#1E293B;font-weight:600}
+.rg-district select {flex:1;min-width:0;height:44px;padding:0 12px;border:1px solid #dce3e9;border-radius:10px;background:#fff;color:#1E293B;font:inherit}
+.btn.rg-restart,#result-top .filterbar .rg-restart {color:#B42318;font-weight:700}
+/* 결과 화면의 지역 칸. 옆 칸들과 같은 모양이고, 고르는 창은 일정 짜기와 같다. */
+#result-top .filterbar .areaPick {display:block;min-width:0}
+#result-top .filterbar .areaPickBtn {position:relative;display:block;box-sizing:border-box;width:100%;height:42px;padding:0 30px 0 17px;border:1px solid #d2ddec;border-radius:9px;background:#fff;color:#203957;font:inherit;font-size:15px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#result-top .filterbar .areaPickBtn::after {content:"";position:absolute;top:16px;right:15px;width:7px;height:7px;border:solid #203957;border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
+#result-top .filterbar .areaPickBtn:focus-visible {outline:2px solid var(--brand);outline-offset:1px}
+.rg-options {display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px;margin-bottom:22px}
+.rg-options button {position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0;padding:10px 4px;border:1px solid #dce3e9;border-radius:10px;background:#fff;color:#1E293B;font:inherit;font-size:15px;font-weight:700;cursor:pointer}
+.rg-options button:hover {border-color:var(--brand)}
+.rg-options svg {box-sizing:content-box;padding:8px;border-radius:50%;background:var(--brand-soft);color:var(--brand)}
+/* 묶음 안의 시도는 둘이나 셋이라 늘 한 줄에 선다. */
+.at-part .rg-options {grid-template-columns:repeat(var(--cols),minmax(0,1fr))}
+.rg-options .scratch-art {width:46px;height:46px}
+.rg-options small {padding:1px 8px;border-radius:10px;background:#f1f5f9;color:#64748B;font-size:13px;font-weight:500}
+/* 고른 칸은 옅은 파랑과 모서리의 체크로 알린다. 테두리가 굵어진 만큼 안쪽 여백을 줄여 크기를 지킨다. */
+.rg-options button[aria-pressed="true"] {padding:9px 3px;border-width:2px;border-color:var(--brand);background:var(--brand-soft);color:var(--brand)}
+.rg-options button[aria-pressed="true"] svg,.rg-options button[aria-pressed="true"] small {background:#fff}
+.rg-options button[aria-pressed="true"] small {color:var(--brand)}
+.rg-options button[aria-pressed="true"]::before {content:"";position:absolute;top:-8px;right:-8px;width:20px;height:20px;border:2px solid #fff;border-radius:50%;background:var(--brand)}
+.rg-options button[aria-pressed="true"]::after {content:"";position:absolute;top:-2px;right:1px;width:5px;height:9px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+/* 화면 아래에 늘 보이게 붙인다. 오른쪽 아래의 여행 도우미와 겹치지 않게 가운데에 둔다. --tabbar는 휴대폰 아래 탭바의 높이다. */
+.rg-foot {position:sticky;z-index:5;bottom:var(--tabbar,0px);display:flex;align-items:center;justify-content:center;gap:12px;margin:22px -26px 0;padding:14px 26px;border-top:1px solid #e2e8f0;border-radius:0 0 14px 14px;background:#fff}
+.rg-foot .btn {min-height:50px;padding:0 26px;font-size:17px;font-weight:700}
+.rg-foot .primary {min-width:200px}
+.rg-foot .fin {min-width:260px;font-size:19px}
+
+
+.rg-guided .map45-filters {grid-template-columns:minmax(150px,2fr) repeat(3,minmax(90px,1fr)) auto auto auto}
+.rg-guided .map45-filters:has(select:nth-of-type(4)) {grid-template-columns:minmax(150px,2fr) repeat(4,minmax(90px,1fr)) auto auto auto}
+.rg-chips {display:flex;flex-wrap:wrap;gap:7px;min-width:0;margin:0 0 12px}
+.rg-chips .pill {flex:none;padding:7px 12px;font-size:14px}
+.rg-chips .pill.active {border-color:var(--brand);background:var(--brand);color:#fff}
+.map45-results .rg-buttons {margin-top:12px}
+.map45-results .rg-district {margin-bottom:12px}
+.map45-region {min-height:30px;padding:4px 11px;border:2px solid var(--brand);border-radius:16px;background:#fff;color:var(--brand);font:inherit;font-size:14px;font-weight:700;line-height:1.2;white-space:nowrap;cursor:pointer;pointer-events:auto}
+.map45-region:hover {background:var(--brand);color:#fff}
+/* 이름표를 옮긴 뒤 빈 자리가 옆 이름표를 가리지 않게 한다. */
+.map45-canvas div:has(> .map45-region) {pointer-events:none}
+.rg-sketch {position:absolute;top:0;right:0;bottom:0;left:0;display:flex;align-items:center;justify-content:center;padding:12px;background:var(--brand-soft);container-type:size}
+/* 칸이 어떤 모양이든 그림의 비율을 지켜 안에 다 들어가게 한다. */
+.rg-sketch .rg-side {flex:none;width:min(100cqw - 14px,(100cqh - 14px)*var(--ratio));max-width:none}
+
+.rg-body {min-width:0}
+/* 아래 탭이 없는 화면: 이전·다음 단추는 지도와 고를 것 아래의 한 줄에 둔다. */
+@media (min-width:769px) {
+  /* 고르는 화면은 스크롤 없이 한 화면에 들어오게, 화면 아래를 채우던 여백을 줄인다. */
+  .app.integrated:has(.rg-guide) {padding-bottom:20px}
+  .app.integrated:has(.rg-guide) .content {min-height:0}
+  .rg-guide {padding-bottom:20px}
+  /* 순서 줄은 양쪽을 똑같이 띄워 가운데에 둔다. */
+  .rg-path {padding-left:15.5%;padding-right:15.5%}
+  .rg-pick {row-gap:0;align-items:stretch}
+  .rg-side {align-self:start}
+  .rg-body {display:contents}
+  /* 다음은 모든 단계에서 칸의 한가운데에 있다. 이전이 생겨도 밀리지 않게 이전의 너비만큼 왼쪽으로 뺀다. 화면이 낮아 넘치면 화면 밑에 붙는다. */
+  .rg-foot {--back:112px;grid-column:1/-1;bottom:0;margin:0;padding:12px 0 0;border-top:0;border-radius:0}
+  .rg-foot .btn {flex:none;box-sizing:border-box;width:var(--back);min-width:0;padding:0 8px;font-size:18px}
+  .rg-foot .btn:not(.primary) {margin-left:calc(-12px - var(--back))}
+  .rg-foot .primary,.rg-foot .fin {width:240px}
+}
+/* 넓은 화면: 양옆 여백을 줄여 칸을 넓게 쓰고, 지도와 단추와 글씨를 화면 높이에 맞춰 키운다. 지역 단추는 세 줄이다. */
+@media (min-width:1101px) {
+  .app.integrated:has(.rg-guide) {padding-left:24px;padding-right:24px}
+  .app.integrated:has(.rg-guide) .content {max-width:none}
+  /* --up: 화면 높이가 768px보다 큰 만큼(500px까지). 768px에서는 모든 크기가 기본값이다. */
+  .rg-guide {--up:clamp(0px,100vh - 768px,500px);display:flex;flex-direction:column;box-sizing:border-box;min-height:calc(100dvh - var(--top) - 45px)}
+  .rg-path i {width:calc(26px + var(--up)*.02);height:calc(26px + var(--up)*.02);font-size:calc(13px + var(--up)*.01)}
+  .rg-path span {font-size:calc(13px + var(--up)*.01)}
+  .rg-path b {font-size:calc(17px + var(--up)*.014)}
+  .rg-pick h2 {font-size:calc(22px + var(--up)*.02)}
+  .rg-pick p {font-size:calc(16px + var(--up)*.008)}
+  /* 지도는 화면 높이에 맞춘 크기와 가로 한도(--room) 중 작은 쪽이다. */
+  .rg-pick {--room:44vw}
+  .rg-side {width:min(var(--room),calc(clamp(320px,100vh - 346px - var(--up)*.07,900px)*var(--ratio)))}
+  /* 시·군, 분류, 종류 단계는 지도 칸의 너비가 같다. 그래서 제목과 고를 것이 단계마다 같은 자리에서 시작한다. */
+  .rg-pick:has(.rg-options) {grid-template-columns:calc(var(--room) + 14px) minmax(0,1fr)}
+  .rg-pick:has(.rg-options) .rg-side {justify-self:center}
+  /* 화면이 좁은데 시·군이 스무 곳을 넘으면 단추 자리가 모자라므로 그 단계만 지도를 줄인다. */
+  @media (max-width:1699px) {
+    .rg-pick:has(.c6) {--room:40vw}
+    .rg-pick:has(.c7) {--room:34vw}
+  }
+  /* 영어 시·군 이름은 한 낱말이 길어 칸이 좁으면 낱말 가운데가 끊긴다. */
+  @media (max-width:1499px) {
+    .rg-pick:lang(en):has(.c5,.c6) {--room:32vw}
+    .rg-pick:lang(en):has(.c7) {--room:26vw}
+  }
+  @media (max-width:1239px) {
+    .rg-pick:lang(en):has(.c4,.c5,.c6,.c7) {--room:18vw}
+    .rg-options.c7:lang(en) {column-gap:6px}
+  }
+  @media (max-width:1199px) {
+    .rg-pick:has(.c5,.c6) {--room:36vw}
+    .rg-pick:has(.c7) {--room:26vw}
+  }
+  /* 칸은 늘 화면 아래까지 찬다. 고를 것은 수에 맞춘 칸 수(--cols, --rows)로 놓고 남는 높이를 채우되 너무 커지지 않게 막는다. */
+  .rg-pick {flex:1;grid-template-rows:1fr auto}
+  .rg-side {align-self:center}
+  .rg-body > :first-child {display:flex;flex-direction:column;align-items:stretch}
+  .rg-body h2 {align-self:flex-start}
+  .rg-options {--big:calc(8 - var(--cols));flex:1;grid-template-columns:repeat(var(--cols),minmax(0,1fr));grid-auto-rows:1fr;gap:10px;max-height:calc(var(--rows)*(92px + var(--big)*22px + var(--up)*.6));margin-bottom:12px}
+  /* 고를 것이 적어 단추가 클수록(--big) 글씨도 더 키운다. 화면이 낮으면(--up이 0) 더 키우지 않는다. */
+  .rg-options button {gap:calc(2px + var(--big)*1.5px);padding:4px 2px;font-size:calc(13px + var(--big)*1.2px + max(0px,(var(--big) - 3)*var(--up)*.008) + var(--up)*.012)}
+  .rg-options button[aria-pressed="true"] {padding:3px 1px}
+  .rg-options small {padding:0 8px;font-size:calc(11.5px + var(--big)*.6px + max(0px,(var(--big) - 3)*var(--up)*.004) + var(--up)*.008)}
+  .rg-options svg,.rg-options .scratch-art {--art:calc(16px + var(--big)*5px + var(--up)*.05 + max(0px,(var(--big) - 3)*var(--up)*.03));width:var(--art);height:var(--art);padding:calc(6px + var(--big)*1.5px + max(0px,(var(--big) - 3)*var(--up)*.008))}
+  .at-part .rg-options {--big:6;max-height:calc(250px + var(--up)*.4)}
+  .at-part .rg-options .scratch-art {--art:calc(56px + var(--up)*.08)}
+  /* 영어 이름은 길어서 한 줄에 들어가게 조금 작게 쓴다. */
+  .rg-options button:lang(en) {font-size:calc(10.3px + var(--big)*1.2px + max(0px,(var(--big) - 3)*var(--up)*.008) + var(--up)*.012)}
+  .rg-options button:not(:lang(ko)) {line-height:1.15}
+  .rg-options button:lang(en) small {padding:0 5px;font-size:calc(10.5px + var(--big)*.6px + var(--up)*.008);white-space:nowrap}
+  .at-region .rg-buttons {--pic:clamp(28px,64px + (100vh - 768px)*.36,11vw - 50px);grid-template-columns:repeat(5,minmax(0,1fr));grid-auto-rows:minmax(calc(var(--pic) + 76px + var(--up)*.05),auto);gap:12px}
+  .at-region .rg-buttons button {padding:8px 4px 9px;font-size:calc(16px + var(--up)*.02)}
+  .at-region .rg-buttons svg {width:var(--pic);height:var(--pic)}
+  .at-region .rg-buttons .all svg {width:calc(var(--pic)*.6);height:calc(var(--pic)*.6);margin:calc(var(--pic)*.2)}
+  .rg-actions .btn {min-height:calc(42px + var(--up)*.02);font-size:calc(14px + var(--up)*.012)}
+}
+@media (max-width:1100px) {
+  .rg-pick {column-gap:22px}
+}
+/* 묶음 아홉과 전국이 빈칸 없이 찬다. 좁으면 세 칸씩 세 줄 아래에 전국이 한 줄을 다 쓴다. */
+@media (max-width:1100px) {
+  .rg-groups {grid-template-columns:repeat(5,minmax(0,1fr))}
+}
+@media (max-width:960px) {
+  .rg-groups {grid-template-columns:repeat(3,minmax(0,1fr))}
+  .rg-groups .all {flex-direction:row;grid-column:1/-1;gap:6px;padding:4px}
+  .rg-groups .all svg {width:26px;height:26px;margin:5px 0}
+}
+/* 위쪽 메뉴가 두 줄이 되거나 창이 낮으면 지도를 더 줄인다. */
+@media (min-width:1101px) and (max-width:1199px),(min-width:1101px) and (max-height:690px) {
+  .rg-options {--big:min(8 - var(--cols),3)}
+  .rg-side {width:min(var(--room),calc(clamp(280px,100vh - 372px,900px)*var(--ratio)))}
+}
+@media (max-width:1100px) {
+  /* 시도 그림은 옆으로 넓으므로 지도 칸을 그만큼 낮춰 위아래가 비지 않게 한다. */
+  .map45-explore:has(.rg-land) {--map-h:clamp(330px,40vw,540px)}
+}
+@media (max-width:850px) {
+  .map45-explore:has(.rg-land) {--map-h:clamp(230px,76vw - 24px,540px)}
+  .rg-guided .map45-layout > section:last-child {order:-1}
+  .rg-guided .map45-filters,.rg-guided .map45-filters:has(select:nth-of-type(4)) {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:768px) {
+  /* 오른쪽 여행 도우미 자리를 비운다. */
+  /* 아래 탭이 있는 화면에서는 단추가 화면 밑에 붙어 있도록 칸을 풀고 가로를 다 쓴다. */
+  .rg-body {display:contents}
+  .rg-foot {grid-column:1/-1}
+  .rg-foot {padding-right:82px}
+  .rg-foot .primary {flex:1;min-width:0}
+  .rg-foot .fin {font-size:17px}
+}
+@media (max-width:700px) {
+  #result-top .filterbar .areaPickBtn {padding-left:12px}
+  /* 칸이 넷이면 조건 초기화와 처음으로가 한 줄에 나란히 선다. */
+  #result-top .filterbar .btn:nth-child(5) {height:42px;min-height:42px}
+  #result-top .filterbar .btn:nth-child(5):not(:last-child) {grid-column:auto}
+  .rg-guide {padding:14px 12px 0}
+  .rg-path {margin-bottom:14px;padding-bottom:12px}
+  .rg-path li > * {gap:4px 5px}
+  .rg-path i {width:22px;height:22px;font-size:12px}
+  .rg-path i svg {width:13px;height:13px}
+  .rg-path span {font-size:12px}
+  .rg-path b {font-size:14px}
+  .rg-options svg {padding:6px}
+  .rg-options button:lang(en) {font-size:14px}
+  .rg-pick {grid-template-columns:minmax(0,1fr);gap:14px}
+  .rg-side {width:min(calc(100% - 14px),calc(64vh*var(--ratio)));margin:0 auto}
+  /* 분류와 종류를 고를 때는 지도를 접어 고를 것이 먼저 보이게 한다. */
+  .at-kind .rg-side,.at-sub .rg-side {display:none}
+  .rg-buttons,.rg-options,.at-part .rg-options {grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .rg-foot {margin:16px -12px 0;padding:10px 82px 10px 12px}
+  .rg-foot .btn {padding:0 16px}
+  .rg-chips {flex-wrap:nowrap;width:100%;overflow-x:auto;padding-bottom:4px}
+}
+@media (max-width:430px) {
+  /* 좁은 화면에서는 줄을 바꿔 글자가 잘리지 않게 한다. */
+  .rg-foot {gap:8px;padding-right:76px}
+  .rg-foot .btn {flex-shrink:0;padding:0 12px}
+  .rg-foot .primary {flex-shrink:1;padding:4px 8px;line-height:1.2;white-space:normal}
+  /* 이름이 긴 단계에 자리를 더 준다. */
+  .rg-path {gap:6px}
+  .rg-path li {flex:1 1 auto}
+  .rg-path li:last-child {flex:0 1 auto}
+  .rg-path span {font-size:11px}
+  .rg-path b {white-space:normal;overflow-wrap:anywhere}
+}
+@media (max-width:370px) {
+  .rg-path b {font-size:13px}
+  .rg-options button {padding:12px 2px;font-size:14px}
+  .rg-options button:lang(en) {font-size:11.3px}
+  .rg-options button:lang(en) small {padding:1px 4px;white-space:nowrap}
+  .rg-foot .primary {font-size:15px}
+}
+@media (prefers-reduced-motion:reduce) {
+  .rg-sod {animation:none}
+}
+
+/* 지도 탐색의 결과 화면. 넓은 화면에서는 양옆 여백을 줄이고 화면 높이에 꼭 맞춰, 페이지는 스크롤하지 않고 목록만 안에서 넘긴다. 목록과 지도의 가로 비율은 그대로다. */
+@media (min-width:1101px) {
+  .app.integrated:has(.map45-explore) {padding-left:24px;padding-right:24px;padding-bottom:20px}
+  .app.integrated:has(.map45-explore) .content {display:flex;flex-direction:column;box-sizing:border-box;max-width:none;min-height:0;height:calc(100dvh - var(--top) - 45px)}
+  .app.integrated:has(.map45-explore) .content > * {flex:none}
+  /* 약관과 사진 제공 안내는 한 화면 안에 얇게 남긴다. */
+  .app.integrated:has(.map45-explore) .footer {display:flex;align-items:center;gap:4px 16px;margin-top:6px;padding:4px 180px 0 0;font-size:12px;line-height:1.4}
+  .app.integrated:has(.map45-explore) .footer > details {flex:none;margin:0;padding:0}
+  .app.integrated:has(.map45-explore) .footer:has(details[open]) {display:block}
+  /* 약관을 펼치면 목록과 지도를 누르지 않고 페이지가 아래로 길어진다. */
+  .app.integrated .content > .map45-explore {flex:1;min-height:0}
+  .app.integrated .content:has(> .map45-explore):has(> .footer details[open]) {height:auto}
+  .app.integrated .content:has(> .footer details[open]) > .map45-explore {flex:none;height:calc(100dvh - var(--top) - 77px)}
+  .map45-explore {--up:clamp(0px,100vh - 768px,500px);--map-h:auto;display:flex;flex-direction:column;box-sizing:border-box;font-size:calc(15px + var(--up)*.008)}
+  .map45-explore h1 {position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .map45-explore > * {flex:none}
+  .map45-explore .location45-control {margin:0 0 8px}
+  .map45-explore .location45-control .btn {min-height:calc(34px + var(--up)*.02);padding:7px 12px;font-size:calc(13px + var(--up)*.008)}
+  .map45-explore .map45-filters {margin:0 0 10px}
+  .map45-explore .map45-filters :is(input,select,.btn) {min-height:calc(42px + var(--up)*.02);font-size:calc(15px + var(--up)*.008)}
+  .map45-explore .map45-layout {flex:1;min-height:0;align-items:stretch}
+  .map45-explore .map45-results {max-height:none;overscroll-behavior:contain}
+  .map45-explore .map45-results h2 {font-size:calc(20px + var(--up)*.014)}
+  .map45-explore .map45-results > small {font-size:calc(13px + var(--up)*.008)}
+  .map45-explore .map45-layout > section:last-child {display:flex;flex-direction:column}
+  .map45-explore .map45-layout > section:last-child > :first-child {flex:1;min-height:0}
+  .map45-explore .map45-layout > section:last-child > small {flex:none;margin-top:6px;font-size:calc(13px + var(--up)*.008)}
+  .map45-explore .map45-wrap {display:flex;flex-direction:column}
+  .map45-explore .map45-canvas {flex:1;min-height:0}
+  .map45-explore .mini45 {grid-template-columns:calc(72px + var(--up)*.08) minmax(0,1fr) auto;gap:12px;padding:calc(10px + var(--up)*.01) 0}
+  .map45-explore .mini45 .photo {width:calc(72px + var(--up)*.08);height:calc(64px + var(--up)*.07)}
+  .map45-explore .mini45-name {font-size:calc(15px + var(--up)*.014)}
+  .map45-explore .mini45-info small {font-size:calc(13px + var(--up)*.008)}
+  .map45-explore .mini45 .btn {min-height:calc(32px + var(--up)*.02);padding:6px 10px;font-size:calc(13px + var(--up)*.008)}
+  .map45-explore .mini45 :is(.score39,.gold39) {font-size:calc(13px + var(--up)*.008)}
+  .map45-explore .rg-chips {gap:calc(7px + var(--up)*.006);margin:0 0 10px}
+  .map45-explore .rg-chips .pill {padding:calc(7px + var(--up)*.006) calc(12px + var(--up)*.012);font-size:calc(14px + var(--up)*.01)}
+  .map45-explore .rg-district :is(label,select) {font-size:calc(15px + var(--up)*.008)}
+}

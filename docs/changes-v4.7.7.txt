@@ -1,0 +1,51 @@
+v4.7.7  |  검색·운영 상태·스토어와 사진 관리
+  • 제외어를 지역과 카테고리 판정보다 먼저 분리한다. 이름에 지역명이 없는 항목도 지역과 지역 키를 비교해 제외한다.
+  • 두 DB 모드에서 로컬 태그를 다시 읽는다. 별칭 생략은 유지, 배열은 교체, 이름 변경은 직전 이름을 보존한다. 비활성 태그 추가를 막고 소개가 없는 항목도 벡터화한다.
+  • 관리자의 확인일을 달력 기준으로 확인하고 생략된 중지 상태를 유지한다. MySQL의 게시·영업 상태를 갱신하고 중지·휴업·폐업한 항목도 관리자 검토 목록에서 조회한다.
+  • 기존 DB 회원이 다시 로그인하면 계정 상태·역할·비밀번호 해시를 대조한다. 불일치하면 캐시와 해당 계정의 모든 세션을 폐기한다. 만료된 요청 제한 기록을 정리한다.
+  • 사업장 ID 또는 revision 변경 시 입력 폼과 태그 이름을 갱신한다. 상품 저장 시 편집 필드와 식별·동시성 정보만 보낸다.
+  • 상품 가격은 1원 이상이다. 0원과 소수 재고 상품은 공개 목록에서 제외한다. 요청 식별자 오류는 400, SQL 구매 회원 확인 실패는 403으로 처리한다.
+  • 사업장 추가 사진과 스토어 상품 사진은 각각 20장까지 허용한다. 사업장 저장 전 요청 크기를 검사한다. 여섯 장부터 다섯 번째 사진에 남은 수량을 표시하고 전체 보기를 연다.
+
+검증 결과
+  Node.js 24.24.0, npm test 116건 통과. 실패·건너뜀 0건.
+  npm run eval:search 합성 30건 중 Top 5 일치 30건, MRR@5 1.0, P@5 0.216, 빈 결과 5/5.
+  npm run build 통과. React 컴포넌트, HTTP 요청, SQL 모의 연결로 확인했다. 실브라우저와 실제 MySQL 서버는 검증하지 않았다.
+  명령별 원문은 루트의 nadeuri-v4.7.7-test-logs.txt에 있다.
+
+v4.7.6 대비 변경 파일 35개 (A 추가, M 수정, 패치 자체 제외)
+M	README.md
+M	apps/api/src/infrastructure/db.js
+M	apps/api/src/modules/content/fields.js
+M	apps/api/src/modules/content/index.js
+M	apps/api/src/modules/content/quality.js
+M	apps/api/src/modules/identity/index.js
+M	apps/api/src/modules/order/catalog.js
+M	apps/api/src/modules/order/index.js
+M	apps/api/src/modules/order/mysql.js
+M	apps/api/src/modules/search/index.js
+M	apps/api/src/modules/tags/index.js
+M	apps/api/src/routes.js
+M	apps/partner/entry.js
+M	apps/web/src/features/gallery.js
+M	apps/web/src/features/shopDesk.js
+M	apps/web/src/features/store.js
+M	apps/web/src/locales/en.js
+M	apps/web/src/locales/en.json
+M	apps/web/src/locales/ja.js
+M	apps/web/src/locales/ja.json
+M	apps/web/src/locales/ko.js
+M	apps/web/src/locales/ko.json
+M	apps/web/src/shared/photos.js
+M	apps/web/src/shared/store.css
+A	database/nadeuri_v4.7.7_schema.sql
+A	database/nadeuri_v4.7.7_table_spec.md
+A	docs/changes-v4.7.7.txt
+A	docs/nadeuri-history-v4.7.7.txt
+A	nadeuri-v4.7.7-test-logs.txt
+M	package.json
+M	tests/pv391.test.js
+M	tests/store475.test.js
+M	tests/storeUI475.test.js
+M	tests/v46.test.js
+A	tests/v477.test.js

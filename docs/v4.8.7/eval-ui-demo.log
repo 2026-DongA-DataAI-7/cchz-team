@@ -1,0 +1,5 @@
+
+> nadeuri-integrated-prototype@4.8.7 eval:ui-demo
+> node tests/ui-demo.js
+
+15 demo items, 0 real runtime rows, original local images HTTP 200

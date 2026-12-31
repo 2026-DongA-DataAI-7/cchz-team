@@ -1,0 +1,51 @@
+나들이 v4.7.3 → v4.7.4 변경 파일 목록 (이 목록 자체는 제외)
+
+수정  README.md
+수정  apps/admin/contentreview.js
+수정  apps/admin/main.js
+수정  apps/admin/quality.js
+수정  apps/api/src/infrastructure/booking.js
+수정  apps/api/src/infrastructure/db.js
+수정  apps/api/src/modules/content/fields.js
+수정  apps/api/src/modules/content/index.js
+수정  apps/api/src/modules/content/quality.js
+수정  apps/api/src/modules/partners/listings.js
+수정  apps/api/src/modules/recommend/journey.js
+수정  apps/api/src/modules/reservation/demo.js
+수정  apps/api/src/modules/reservation/index.js
+수정  apps/api/src/modules/reviews/index.js
+수정  apps/api/src/modules/search/index.js
+수정  apps/api/src/modules/tags/index.js
+수정  apps/api/src/routes.js
+수정  apps/partner/entry.js
+수정  apps/web/src/app/main.js
+수정  apps/web/src/features/booking/recommend.js
+수정  apps/web/src/features/course.js
+수정  apps/web/src/features/feed.js
+수정  apps/web/src/features/place.js
+수정  apps/web/src/features/search/model.js
+수정  apps/web/src/features/search/sidebar.js
+수정  apps/web/src/features/timeline.js
+수정  apps/web/src/locales/en.js
+수정  apps/web/src/locales/en.json
+수정  apps/web/src/locales/ja.js
+수정  apps/web/src/locales/ja.json
+수정  apps/web/src/locales/ko.js
+수정  apps/web/src/locales/ko.json
+수정  apps/web/src/shared/categories.js
+수정  apps/web/src/shared/ui.js
+수정  data/local/tags.json
+추가  database/migrate_v4.7.3_to_v4.7.4.sql
+이전 버전 파일 교체  database/nadeuri_v4.7.3_schema.sql
+이전 버전 파일 교체  database/nadeuri_v4.7.3_table_spec.md
+추가  database/nadeuri_v4.7.4_schema.sql
+추가  database/nadeuri_v4.7.4_table_spec.md
+이전 버전 파일 교체  docs/nadeuri-history-v4.7.3.txt
+추가  docs/nadeuri-history-v4.7.4.txt
+수정  package.json
+수정  scripts/seed.js
+수정  shared/console.js
+수정  tests/categories472.test.js
+추가  tests/integration474.test.js
+수정  tests/roles.test.js
+수정  tests/search471.test.js

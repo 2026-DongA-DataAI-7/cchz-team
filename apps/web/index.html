@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>나들이 · 취향이 여행이 되는 곳</title><link rel="stylesheet" href="/src/shared/styles.css"><link rel="stylesheet" href="/src/shared/layout.css"><link rel="stylesheet" href="/src/shared/travel.css"><link rel="stylesheet" href="/src/shared/updates.css"><link rel="stylesheet" href="/src/shared/search.css"><link rel="stylesheet" href="/src/shared/member.css"><link rel="stylesheet" href="/src/shared/booking.css"><link rel="stylesheet" href="/src/shared/v4.css"><link rel="stylesheet" href="/src/shared/zone.css"><link rel="stylesheet" href="/src/shared/location45.css"><link rel="stylesheet" href="/src/shared/v46.css"><link rel="stylesheet" href="/src/shared/store.css"><link rel="stylesheet" href="/src/shared/controls.css"><link rel="stylesheet" href="/src/shared/rani.css"><link rel="stylesheet" href="/src/shared/scratch.css"><link rel="stylesheet" href="/src/shared/showcase.css"><link rel="stylesheet" href="/src/shared/region.css"><link rel="stylesheet" href="/src/shared/planFill.css"></head><body>
+<div id="root"><p style="padding:24px" role="status">나들이를 불러오는 중입니다…</p></div>
+<script src="/vendor/react.production.min.js"></script><script src="/vendor/react-dom.production.min.js"></script>
+<script type="module">
+const root=document.getElementById('root');
+try {
+  if(!window.React || !window.ReactDOM) throw new Error('React 파일을 불러오지 못했습니다.');
+  await import('/src/app/main.js');
+} catch (error) {
+  console.error('Nadeuri startup:',error);
+  root.replaceChildren();
+  const panel=document.createElement('section');panel.style.cssText='max-width:600px;margin:12vh auto;padding:24px;border:1px solid #ddd;border-radius:12px;background:white';
+  const title=document.createElement('h2');title.textContent='나들이 화면을 불러오지 못했습니다.';
+  const message=document.createElement('p');message.textContent='Ctrl+F5로 새로고침하거나 실행창에 표시된 주소를 확인해 주세요.';
+  const detail=document.createElement('pre');detail.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere';detail.textContent=String(error.message||error);
+  panel.append(title,message,detail);root.append(panel);
+}
+</script>
+</body></html>

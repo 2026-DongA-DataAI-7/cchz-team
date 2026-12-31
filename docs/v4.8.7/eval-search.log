@@ -1,0 +1,45 @@
+
+> nadeuri-integrated-prototype@4.8.7 eval:search
+> node tests/eval.js
+
+관리자 미설정 · ADMIN_CREDENTIAL_FILE 설정 후 재시작하세요.
+PASS 경주 도자기  demo-g2
+PASS 경주 한옥  demo-g1,demo-g3
+PASS 서울 자개  demo-s1
+PASS 전주 한지  demo-j2
+PASS 전주 한옥  demo-j1
+PASS 통영 나전칠기  demo-t1
+PASS 서울 전통차  demo-s3
+PASS 서울 단청  demo-s2
+PASS 경주 향토음식  demo-g4
+PASS 경주 발효  demo-g5
+PASS 경주 굿즈  demo-g6
+PASS 전주 전통시장  demo-j3
+PASS 통영 전통주  demo-t2
+PASS 통영 공연  demo-t3
+PASS 경기 과실주  BR0004,BR0001
+PASS 경주 도자기 예약 없이  
+PASS 경주 한옥 빼고 도자기  demo-g2
+PASS 서울 도자기  
+PASS 경주 한옥 예약 필수  demo-g1
+PASS 경주 한옥 상시 방문  demo-g3
+PASS 전주 도예  
+PASS 경주 도예  demo-g2
+PASS 서울 통영 자개  
+PASS 가상의없는장소  
+PASS 산머루농원  BR0001
+PASS 배상면주가  BR0002
+PASS 경주 음식 demo-g4
+PASS 서울 공방 demo-s1
+PASS 전주 즐길거리 demo-j3
+PASS 통영 공방 demo-t1
+{
+  "cases": 30,
+  "exactTop5": 30,
+  "precisionAt5": 0.216,
+  "MRR_at5": 1,
+  "answerable": 25,
+  "emptyAccuracy": "5/5",
+  "version": "c1bc9f02405d9cdee7d0c48f9c09bf34db9f835ae339b79fc9083c2739d3f7fe",
+  "note": "P@5 denominator fixed at 5; sparse synthetic smoke set, not independent relevance judgement. Ads excluded."
+}
