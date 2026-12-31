@@ -1,0 +1,21 @@
+
+> nadeuri-integrated-prototype@4.8.7 db:check
+> node scripts/import-final-csv.js
+
+Local memory rehearsal {
+  category: 0,
+  source: 0,
+  region: 0,
+  tag_group: 0,
+  tag: 0,
+  tag_term: 0,
+  tag_group_mapping: 0,
+  content: 0,
+  content_detail: 0,
+  content_image: 0,
+  content_item: 0,
+  content_tag: 0,
+  content_image_embedding: 0
+} total 0
+(node:2165) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)

@@ -1,0 +1,87 @@
+# v4.8.8 불필요한 파일 정리 (2026-12-23)
+
+기능, 화면, 데이터, DB 구조는 v4.8.7과 같다. 버전 표시만 바꾸고 아래 78개 파일을 뺐다. 필요하면 v4.8.7 ZIP에서 찾을 수 있다.
+
+- 현재 스키마와 명세서는 `database/`의 v4.8.2 두 파일이다. 신규 DB는 이 스키마 하나로 만든다.
+- `database/history`에는 기존 테스트가 읽는 9개만 남겼다. v4.8.2 이전 버전으로 만든 DB를 올려야 하면 v4.8.7 ZIP의 SQL을 확인한다.
+- 옛 변경 문서에는 뺀 파일의 이름이 남아 있다. 당시 기록이므로 고치지 않았다.
+
+## 뺀 파일
+- apps/web/src/pages/README.md
+- audit-extra.mjs
+- audit1000.mjs
+- docs/README-v2-reference.md
+- docs/eval-results.txt
+- docs/nadeuri-history-v4.7.0.txt
+- docs/nadeuri-history-v4.7.4.txt
+- docs/nadeuri-history-v4.7.5.txt
+- docs/nadeuri-history-v4.7.6.txt
+- docs/nadeuri-history-v4.7.7.txt
+- docs/pv35-test-results.txt
+- docs/pv351-startup-results.txt
+- docs/pv352-render-results.txt
+- docs/ui-demo-browser.log
+- docs/ui-demo-build.log
+- docs/ui-demo-code.patch
+- docs/ui-demo-db-check.log
+- docs/ui-demo-db-empty.log
+- docs/ui-demo-eval.log
+- docs/ui-demo-runtime.log
+- docs/ui-demo-slim.patch
+- docs/ui-demo-test.log
+- docs/v2-test-reference.txt
+- docs/v3-test-results.txt
+- docs/v4.4-audit/0.json
+- docs/v4.4-audit/1.json
+- docs/v4.4-audit/2.json
+- docs/v4.4-audit/3.json
+- docs/v4.4-audit/4.json
+- docs/v4.4-audit/5.json
+- docs/v4.4-audit/6.json
+- docs/v4.4-audit/7.json
+- docs/v4.4-audit/8.json
+- docs/v4.4-audit/9.json
+- docs/v4.4-audit/browser.log
+- docs/v4.4-audit/build.log
+- docs/v4.4-audit/collision.jsonl
+- docs/v4.4-audit/file-diff.json
+- docs/v4.4-audit/search.log
+- docs/v4.4-audit/tests.log
+- docs/v4.5-audit/baseline-test.log
+- docs/v4.5-audit/browser.log
+- docs/v4.5-audit/build.log
+- docs/v4.5-audit/file-diff.json
+- docs/v4.5-audit/search.log
+- docs/v4.5-audit/tag-0.json
+- docs/v4.5-audit/tag-1.json
+- docs/v4.5-audit/tag-2.json
+- docs/v4.5-audit/tag-3.json
+- docs/v4.5-audit/tag-4.json
+- docs/v4.5-audit/tag-5.json
+- docs/v4.5-audit/tag-6.json
+- docs/v4.5-audit/tag-7.json
+- docs/v4.5-audit/tag-8.json
+- docs/v4.5-audit/tag-9.json
+- docs/v4.5-audit/test.log
+- docs/v4.7.8/build.log
+- docs/v4.7.8/eval.log
+- docs/v4.7.8/test.log
+- scripts/history/schema_spec.py
+- tests/browser_v4.py
+- tests/browser_v41.py
+- tests/browser_v43.py
+- tests/browser_v44.py
+- tests/browser_v45.py
+- tests/browser_v480.py
+- database/history/001_draft.sql
+- database/history/002_v2_draft.sql
+- database/history/003_v3_review_only.sql
+- database/history/004_tag_registry_review_only.sql
+- database/history/migrations/migrate_v4.7.5_to_v4.7.6.sql
+- database/history/nadeuri_v4.6_table_spec.md
+- database/history/nadeuri_v4.7.5_schema.sql
+- database/history/nadeuri_v4.7.5_table_spec.md
+- database/history/nadeuri_v4.7.6_schema.sql
+- database/history/nadeuri_v4.7.6_table_spec.md
+- database/history/nadeuri_v4.8.0_table_spec.md
+- database/history/phone_v47.sql

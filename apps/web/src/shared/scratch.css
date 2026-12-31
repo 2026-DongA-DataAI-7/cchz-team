@@ -1,0 +1,165 @@
+/* 나들이 지도: 조각 긁기, 돌려 보기, 계급 */
+/* 화면 전체가 바다이고, 지도와 카드는 그 위에 떠 있다. */
+.app.integrated:has(.scratch) {background:none;overflow-x:clip}
+.app.integrated:has(.scratch)::before {content:"";position:fixed;z-index:-1;inset:-768px 0 0 -768px;background:#b0e4f5 url(/assets/scratch/sea.webp);animation:scratch-flow 70s linear infinite}
+.app.integrated:has(.scratch) .footer {color:#17325c}
+@keyframes scratch-flow {to{transform:translate(768px,768px)}}
+.scratch {color:#17325c;word-break:keep-all}
+.scratch h1 {margin:0 0 6px}
+.scratch p {margin:0}
+.scratch-top {display:grid;grid-template:"me map" "won map" 1fr/minmax(0,350px) minmax(0,1fr);gap:16px 20px;align-items:start}
+.scratch-side {grid-area:me;padding:20px;background:#fff;border:1px solid #dce3e9;border-radius:14px}
+.scratch-won {grid-area:won;padding:20px 10px 10px}
+.scratch-won h2,.scratch-won > p {margin:0 10px}
+.scratch-won h2 {font-size:22px}
+.scratch-won > p {margin-bottom:10px;color:#47688f}
+.scratch-side > header {display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 12px;margin-bottom:14px}
+.scratch-side h1 {margin:0;font-size:26px;line-height:1.25}
+.scratch-side > small {display:block;font-size:14px;line-height:1.5;color:#47688f}
+.scratch-count {font-size:16px;color:#47688f}
+.scratch-count b {font-size:30px;line-height:1;color:#164da3}
+.scratch-actions {display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 14px}
+.scratch-sea {grid-area:map;position:relative;isolation:isolate}
+.scratch-map {display:block;width:min(100%,820px);margin:auto}
+.scratch-map [data-area] {fill:transparent;cursor:pointer;outline:none}
+.scratch-map [data-area]:hover,.scratch-map [data-area]:focus-visible {fill:rgb(255 255 255/.25);stroke:#164da3;stroke-width:3}
+.scratch-sky {position:absolute;pointer-events:none}
+.sky0 {width:22%;left:-3%;top:2%;animation:scratch-drift 16s ease-in-out infinite alternate}
+.sky1 {width:18%;right:0;top:70%;animation:scratch-drift 21s ease-in-out infinite alternate-reverse}
+.sky2 {width:10%;right:2%;top:29%;animation:scratch-bob 4s ease-in-out infinite alternate}
+@keyframes scratch-drift {to{transform:translateX(30px)}}
+@keyframes scratch-bob {from{transform:rotate(-2deg)}to{transform:translateY(5px) rotate(2deg)}}
+.scratch-part {margin-top:40px}
+.scratch-part h2 {margin:0 0 4px}
+.scratch-part > p {margin:0 0 16px}
+.scratch-badge {display:block;width:100%;height:auto}
+/* 도 칭호 */
+.scratch-lines {fill:none;stroke:#7a5532;stroke-width:3;stroke-opacity:.55;stroke-linejoin:round;pointer-events:none}
+.scratch-layer {position:absolute;inset:0;width:min(100%,820px);margin:auto;pointer-events:none;fill:none;stroke-linejoin:round}
+.scratch-rim .rim {stroke:#e2a51f;stroke-width:5}
+.scratch-rim .dim {fill:rgb(24 74 120/.36)}
+.scratch-rim .spot {stroke:#164da3;stroke-width:5}
+.scratch-halo {filter:blur(5px);animation:scratch-breathe 4.5s ease-in-out infinite alternate}
+.scratch-halo .halo {stroke:#ffc93c;stroke-width:13}
+.scratch-halo.whole {z-index:-1;filter:blur(12px);animation-duration:3s}
+.scratch-halo.whole .halo {stroke:#ffc21a;stroke-width:40}
+@keyframes scratch-breathe {from{opacity:.35}to{opacity:1}}
+.scratch-titles {list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.scratch-titles button {display:grid;grid-template-columns:46px minmax(0,1fr) auto;gap:0 12px;align-items:center;width:100%;padding:9px 10px;font:inherit;text-align:left;color:inherit;background:none;border:0;border-radius:12px;cursor:pointer}
+.scratch-titles button:hover {background:#eef4fc}
+.scratch-titles button.on {background:#fff6dc}
+.scratch-titles button.now {outline:2px solid #164da3;outline-offset:-2px}
+.scratch-shape {grid-row:1/3;width:46px;height:46px;fill:#d9c3a5;stroke:#a98a66;stroke-width:5}
+.on .scratch-shape {fill:#f3bd3a;stroke:#b57c0c}
+.scratch-title b {display:block;font-size:17px;line-height:1.25}
+.scratch-title small {display:block;font-size:13px;line-height:1.35;color:#47688f}
+.scratch-score {font-size:14px;color:#47688f}
+.scratch-score b {font-size:17px;color:#17325c}
+.on .scratch-score {font-weight:700;color:#8a5a00}
+.scratch-titles .scratch-bar {grid-column:2/4;display:block;height:5px;margin:5px 0 0}
+.on .scratch-bar i {background:#e2a51f}
+/* 계급 카드 */
+.scratch-rank {display:flex;align-items:center;gap:12px}
+.scratch-rank .scratch-badge {width:104px;flex:none;margin:-6px}
+.scratch-rank > div:last-child {flex:1;min-width:0}
+.scratch-rank small,.scratch-rank span {display:block;font-size:14px;color:#47688f}
+.scratch-rank b {display:block;font-size:24px;line-height:1.25}
+.scratch-none {width:80px;height:80px;flex:none;border:3px dashed #9fc6de;border-radius:50%}
+.scratch-bar {height:9px;border-radius:9px;background:#d8ebf5;margin:8px 0 5px;overflow:hidden}
+.scratch-bar i {display:block;height:100%;border-radius:9px;background:#164da3}
+/* 계급 색 */
+.rank0{--tier:#737b86}.rank1{--tier:#c06a34}.rank2{--tier:#b4c0ce}.rank3{--tier:#eab021}.rank4{--tier:#5fbcae}
+.rank5{--tier:#0f9a65}.rank6{--tier:#57b2f5}.rank7{--tier:#1c46a8}.rank8{--tier:#17181f}.rank9{--tier:#b01220}
+/* 계급도 */
+.scratch-ladder {list-style:none;margin:-110px 0 0;padding:60px 0 0;display:flex;align-items:flex-end}
+.scratch-ladder li {flex:1;min-width:0;position:relative;text-align:center}
+.scratch-step {height:calc(204px + var(--i)*24px);padding:10px 4px;background:#fff;border-top:11px solid var(--tier);border-right:1px solid #dce3e9;border-bottom:1px solid #dce3e9}
+.scratch-ladder li:first-child .scratch-step {border-left:1px solid #dce3e9;border-radius:12px 0 0 12px}
+.scratch-ladder li:last-child .scratch-step {border-radius:0 12px 12px 0}
+.scratch-step .scratch-badge {width:min(100%,104px);margin:0 auto 4px}
+.scratch-step b {display:block;font-size:18px;line-height:1.25}
+.scratch-step span {display:block;font-size:14px;line-height:1.35;color:#47688f}
+.scratch-ladder .ahead b {color:#5b7594}
+.scratch-ladder .now .scratch-step {background:#164da3;color:#fff}
+.scratch-ladder .now span {color:#d9e8fb}
+.scratch-rani {display:block;height:100px;margin:0 auto -5px;position:relative;z-index:1}
+.scratch-part h2,.scratch-part > p {position:relative;z-index:1;max-width:480px}
+/* 세부 단계 */
+.scratch-grades {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.scratch-row {display:grid;grid-template-columns:104px repeat(3,minmax(0,1fr));align-items:center;padding:8px 12px 10px 16px;background:#fff;border:1px solid #dce3e9;border-left:9px solid var(--tier);border-radius:14px}
+.scratch-row > b {font-size:19px;line-height:1.25}
+.scratch-row small {display:block;font-size:14px;font-weight:500;color:#47688f}
+.scratch-row.rank9 .scratch-grade {grid-column:4}
+.scratch-grade {padding:2px;text-align:center;font-size:14px;color:#47688f;border-radius:12px}
+.scratch-grade strong {color:#17325c}
+.scratch-grade .scratch-badge {width:min(100%,86px);margin:auto}
+.scratch-grade:not(.on) .scratch-badge {opacity:.8}
+.scratch-grade.now {background:#eef4fc;outline:2px solid #164da3}
+/* 조각 창 */
+.scratch-dialog {width:min(440px,calc(100vw - 24px));max-height:calc(100dvh - 16px);overflow:clip;padding:24px 18px;border:0;border-radius:14px;text-align:center;-webkit-user-select:none;user-select:none;color:#17325c;background:#c5ecf8 url(/assets/scratch/sea.webp);transition:background-color .5s}
+.scratch-dialog::backdrop {background:rgb(16 62 98/.55)}
+.scratch-dialog > * {position:relative;z-index:1}
+.scratch-dialog h2 {margin:0 0 4px;font-size:24px;line-height:1.25}
+.scratch-dialog .scratch-actions {justify-content:center;margin:0}
+.scratch-dialog .btn:not(.primary) {color:#17325c}
+.scratch-dialog.lit {color:#fff;background:#0b1c3f}
+.scratch-dialog.lit h2 {color:#ffe7a8}
+.scratch-dialog.lit p {color:#d5e3fa}
+.scratch-dialog > .scratch-light {position:fixed;inset:0;z-index:3;width:100%;height:100%;pointer-events:none}
+.scratch-dialog > .scratch-glow {position:absolute;z-index:0;left:50%;top:46%;width:900px;height:900px;margin:-450px;opacity:0;pointer-events:none;transition:opacity .6s;background:radial-gradient(circle,rgb(255 214 110/.6),rgb(255 190 70/.16) 26%,transparent 46%)}
+.scratch-dialog.lit > .scratch-glow {opacity:1}
+.scratch-glow::before {content:"";position:absolute;inset:0;background:repeating-conic-gradient(from 0deg,rgb(255 224 140/.3) 0 6deg,transparent 6deg 20deg);-webkit-mask:radial-gradient(circle,#000 8%,transparent 48%);mask:radial-gradient(circle,#000 8%,transparent 48%);animation:scratch-rays 40s linear infinite}
+@keyframes scratch-rays {to{transform:rotate(1turn)}}
+.scratch-stage {position:relative;width:min(360px,100%,calc(100dvh - 210px));aspect-ratio:1;margin:14px auto}
+.scratch-stage > svg,.scratch-stage > canvas {position:absolute;inset:0;width:100%;height:100%}
+.scratch-stage > svg {filter:drop-shadow(0 7px 0 #a98a66) drop-shadow(0 12px 8px rgb(22 90 130/.35))}
+.scratch-stage > canvas {touch-action:none;cursor:grab}
+/* 돌려 보는 조각 */
+.scratch-spin {position:absolute;inset:0;perspective:1000px;cursor:grab;touch-action:none;border-radius:14px}
+.scratch-spin:active {cursor:grabbing}
+.scratch-spin:focus-visible {outline:2px solid #8fb8f2}
+.scratch-spin.entering {animation:scratch-enter .9s cubic-bezier(.2,1.5,.4,1)}
+@keyframes scratch-enter {from{transform:scale(.35)}}
+.scratch-fit {position:absolute;left:0;top:0;width:360px;height:360px;transform-origin:0 0;transform-style:preserve-3d}
+.scratch-card {position:absolute;inset:0;transform-style:preserve-3d;will-change:transform}
+.scratch-card > *,.scratch-front > div,.scratch-back > div,.scratch-foil,.scratch-gleam {position:absolute;inset:0}
+.scratch-card svg:not(.scratch-art) {display:block;width:360px;height:360px}
+.scratch-front,.scratch-back {-webkit-backface-visibility:hidden;backface-visibility:hidden}
+.scratch-front > div {isolation:isolate}
+.scratch-back > div {background:#164da3}
+.scratch-back p {position:absolute;width:200px;margin:0;transform:translate(-50%,-50%);line-height:1.25}
+.scratch-back p b {display:block;color:#fff}
+.scratch-back p span {display:block;color:#ffe08a;font-weight:600}
+.scratch-foil {mix-blend-mode:multiply;background:linear-gradient(115deg,#fff 26%,#ffc9cf 36%,#fff0b3 43%,#c4f7d8 50%,#bfe4ff 57%,#e6cdff 64%,#fff 74%) var(--shine,50%) 0/300% 100%}
+.scratch-gleam {background:linear-gradient(115deg,transparent 44%,rgb(255 255 255/.85) 50%,transparent 56%) var(--shine,50%) 0/300% 100%}
+.scratch-back .scratch-gleam {opacity:.6}
+.scratch-medal {width:360px;height:360px;object-fit:contain;padding:14px}
+/* 지역 그림의 색 */
+.scratch-art * {stroke:#1b4c9e;stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+.scratch-art .k{fill:#1b4c9e}.scratch-art .m{fill:#86a9de}.scratch-art .w{fill:#cbdcf3}.scratch-art .p{fill:#fff}
+.scratch-art .r{fill:#d9705a}.scratch-art .b{fill:#b98a66}.scratch-art .g{fill:#a8cfbd}.scratch-art .y{fill:#ecc873}
+.scratch-art .q{fill:#f3c4c4}.scratch-art .l{fill:none}.scratch-art .n{stroke:none}
+/* 마이에서 들어가는 길 */
+.scratch-link {display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;width:100%;max-width:520px;margin:20px auto 0;padding:14px 18px;text-align:left;color:#17325c;font-weight:700;background:#fff;border:1px solid #dce3e9;border-radius:14px}
+.scratch-link small {flex-basis:100%;font-weight:400;font-size:14px;color:#47688f}
+.app.integrated:has(.scratch-dialog[open])::before,.scratch:has(.scratch-dialog[open]) :is(.scratch-halo,.scratch-sky) {animation-play-state:paused}
+@media (max-width:1100px) {
+  .scratch-ladder {flex-direction:column-reverse;align-items:stretch;gap:8px;margin:0;padding:0}
+  .scratch-ladder li .scratch-step,.scratch-ladder li:first-child .scratch-step,.scratch-ladder li:last-child .scratch-step {display:flex;align-items:center;gap:12px;height:auto;padding:6px 14px 6px 8px;text-align:left;border:1px solid #dce3e9;border-left:9px solid var(--tier);border-radius:14px}
+  .scratch-step .scratch-badge {width:72px;margin:0}
+  .scratch-step span {display:inline;margin-right:8px}
+  .scratch-ladder .now .scratch-step {min-height:92px;padding-right:96px}
+  .scratch-rani {position:absolute;right:14px;bottom:4px;height:84px;margin:0}
+}
+@media (max-width:900px) {
+  .scratch-top {grid-template:"me" "map" "won"/minmax(0,1fr)}
+  .scratch-grades {grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:480px) {
+  .scratch-row {grid-template-columns:78px repeat(3,minmax(0,1fr));padding:8px 6px 10px 10px}
+  .scratch-row > b {font-size:16px}
+  .scratch-row small,.scratch-grade {font-size:13px}
+}
+@media (prefers-reduced-motion:reduce) {
+  .app.integrated:has(.scratch)::before,.scratch-halo,.scratch-sky,.scratch-spin.entering,.scratch-glow::before {animation:none}
+}

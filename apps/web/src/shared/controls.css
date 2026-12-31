@@ -1,0 +1,193 @@
+/* 공통 스위치. 손잡이는 배경과 함께 0.2초 동안 움직이고, 누르는 동안 살짝 늘어난다. */
+input.switch411 {
+  appearance: none;
+  position: relative;
+  flex: none;
+  width: 44px;
+  min-width: 44px;
+  height: 26px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 13px;
+  background: #7b8a9d;
+  cursor: pointer;
+  transition: background-color .2s ease, opacity .2s ease;
+}
+input.switch411::before {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 10px;
+  background: white;
+  transition: transform .2s ease, width .2s ease;
+}
+input.switch411:checked { background: var(--brand); }
+input.switch411:checked::before { transform: translateX(18px); }
+input.switch411:active:not(:disabled)::before { width: 25px; }
+input.switch411:checked:active:not(:disabled)::before { transform: translateX(13px); }
+input.switch411:focus-visible { outline: 2px solid var(--brand); outline-offset: 3px; }
+input.switch411:disabled { opacity: .45; cursor: default; }
+@media (forced-colors: active) {
+  input.switch411 { border: 1px solid ButtonText; }
+  input.switch411::before { background: ButtonText; top: 2px; left: 2px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  input.switch411, input.switch411::before { transition: none; }
+}
+.switches41 label > span { display: grid; gap: 4px; }
+.switches41 label small { color: var(--muted); font-size: 13px; }
+.switches41 label > small { margin-left: auto; text-align: right; }
+.leave411 { margin-top: 18px; }
+.rule411 { display: grid; gap: 4px; color: var(--muted); font-size: 14px; }
+.rule411 p { margin: 0; }
+.rule411 .next411 { color: var(--brand); font-weight: 600; }
+
+/* 고른 태그와의 매칭도. 목록이 넓으면 카드 오른쪽, 좁으면 제목 아래에 둔다. */
+.hint411 { margin: 6px 0 0; color: var(--muted); font-size: 14px; }
+.match411 { display: flex; align-items: center; gap: 16px; min-width: 0; margin: 4px 0; }
+.gauge411 { position: relative; flex: none; width: 76px; height: 76px; display: grid; place-items: center; }
+.gauge411 svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+.gauge411 circle { fill: none; stroke: #e2e8f0; stroke-width: 5; }
+.gauge411 .fill { stroke: var(--brand); }
+.gauge411.near circle { stroke: #7b8a9d; stroke-width: 2; stroke-dasharray: 4 4; }
+.gauge411 b { position: relative; font-size: 20px; font-weight: 700; color: var(--brand); }
+.gauge411.near b { font-size: 17px; color: #475569; }
+.chips411 { display: flex; flex: 1; flex-wrap: wrap; gap: 6px; min-width: 0; }
+.chips411 > small { flex-basis: 100%; color: #475569; font-size: 14px; }
+.chips411 > span { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; padding: 5px 10px; border-radius: 8px; border: 1px solid transparent; background: #f1f5f9; color: #56657a; font-size: 14px; line-height: 1.4; }
+.chips411 > span > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chips411 .ico { flex: none; width: 15px; height: 15px; }
+.chips411 .hit { background: var(--brand-soft); color: var(--brand); font-weight: 600; }
+.chips411 .near { background: white; border: 1px dashed #7b8a9d; }
+.chips411 .more411 { background: none; padding: 5px 2px; font-weight: 600; }
+#result-top .list4 { container: results411 / inline-size; }
+@container results411 (min-width: 760px) {
+  #result-top .listing.tagged411 .match411 { position: absolute; top: 20px; bottom: 20px; right: 62px; width: calc(min(42cqi, 420px) - 22px); margin: 0; gap: 18px; }
+  #result-top .listing.tagged411 .gauge411 { width: 94px; height: 94px; }
+  #result-top .listing.tagged411 .gauge411 b { font-size: 25px; }
+  #result-top .listing.tagged411 .gauge411.near b { font-size: 20px; }
+  #result-top .listing.tagged411 .card-body { padding-right: calc(min(42cqi, 420px) + 76px); }
+}
+
+/* 발견 화면의 내 주변 찾기. 한옥 그림이 판 위로 나오고, 주소 검색이나 결과가 나오면 판만 아래로 늘어난다. */
+.nearby45.slim411 { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; align-items: center; gap: 4px 14px; min-height: 92px; margin: 52px 0 26px; padding: 14px 24px 14px 206px; background: #e6effb; border: 0; border-radius: 18px; }
+.slim411 > img { position: absolute; left: 22px; top: -36px; width: auto; height: 122px; pointer-events: none; }
+.slim411 > h2 { grid-column: 1; grid-row: 1; align-self: end; margin: 0; font-size: 19px; line-height: 1.4; }
+.slim411 > small { grid-column: 1; grid-row: 2; align-self: start; color: #56657a; font-size: 14px; }
+.slim411 .location45-control { display: contents; }
+.slim411 .location45-control > .row:first-child { grid-column: 3; grid-row: 1 / 3; }
+.slim411 .location45-control > .row ~ *, .slim411 > p { grid-column: 1 / -1; margin: 6px 0 0; }
+.slim411 > .row { grid-column: 4; grid-row: 1 / 3; }
+.here411 { grid-column: 2; grid-row: 1 / 3; justify-self: start; display: inline-flex; align-items: center; min-width: 0; max-width: 100%; padding: 3px 4px 3px 11px; background: #cfdff7; color: var(--brand); border-radius: 999px; }
+.here411 > .ico { flex: none; width: 17px; height: 17px; margin-right: 5px; }
+.here411 > b { max-width: 190px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; font-weight: 600; }
+.here411 > button { flex: none; display: grid; place-items: center; width: 30px; height: 30px; margin-left: 4px; padding: 0; background: none; color: inherit; border: 0; border-radius: 50%; cursor: pointer; }
+.here411 > button:hover { background: white; }
+.here411 > button .ico { width: 16px; height: 16px; margin: 0; }
+.slim411 .row { gap: 8px; min-width: 0; margin: 0; }
+.slim411 .location45-control .row:first-child > small { display: none; }
+.slim411 .location45-control input { flex: 0 1 324px; width: auto; max-width: 100%; }
+.slim411 .location45-control .btn .ico { width: 18px; height: 18px; margin-right: 5px; vertical-align: -4px; }
+.slim411 .location45-control .btn { min-height: 42px; padding: 7px 17px; font-size: 14px; background: white; color: var(--brand); border: 1px solid #c7d6ec; border-radius: 10px; }
+.slim411 .location45-control > .row:first-child > .btn:first-child { background: var(--brand); color: white; border-color: var(--brand); }
+@media (max-width: 1280px) {
+  .slim411 > .here411 { grid-column: 1; grid-row: 3; margin-top: 6px; }
+}
+@media (max-width: 1000px) {
+  .nearby45.slim411 { grid-template-columns: minmax(0, 1fr) auto; }
+  .slim411 > h2, .slim411 > small { grid-column: 1 / -1; }
+  .slim411 .location45-control > .row:first-child { grid-column: 1 / -1; grid-row: 4; margin-top: 8px; }
+  .slim411 > .row { grid-column: 2; grid-row: 3; margin-top: 6px; }
+  .slim411 .location45-control > .row ~ .row { grid-row: 5; }
+  .slim411 .location45-control > .row ~ small { grid-row: 6; }
+  .slim411 > p { grid-row: 7; }
+}
+@media (max-width: 700px) {
+  .nearby45.slim411 { margin-top: 44px; padding: 14px 16px 16px; }
+  .slim411 > img { left: 8px; top: -30px; height: 92px; }
+  .slim411 > h2 { min-height: 24px; padding-left: 118px; font-size: 17px; }
+  .slim411 > small { min-height: 38px; padding-left: 118px; font-size: 13px; }
+}
+@media (max-width: 370px) {
+  .slim411 > .here411 { grid-column: 1 / -1; }
+  .slim411 > .row { grid-column: 1; grid-row: 5; }
+  .slim411 .location45-control > .row ~ .row { grid-row: 6; }
+  .slim411 .location45-control > .row ~ small { grid-row: 7; }
+  .slim411 > p { grid-row: 8; }
+}
+
+/* 홈 화면의 내 주변 찾기. 동네 지도가 판 위로 나오고, 주소 검색이나 결과가 나오면 판만 아래로 늘어난다. */
+.nearby45.map413 { position: relative; display: grid; grid-template-columns: auto auto minmax(0, 1fr) 356px; align-items: center; gap: 0 12px; min-height: 172px; margin: 64px 0 30px; padding: 26px 34px; border: 0; border-radius: 18px;
+  /* 일월오봉: 물결, 다섯 봉우리, 해, 달. 위쪽에 고정해 판이 늘어나도 제자리에 있다. */
+  background-color: #e4edfb;
+  background-image: url("/assets/nearby-waves.svg"), url("/assets/nearby-peaks.svg"), url("/assets/nearby-sun.svg"), url("/assets/nearby-moon.svg");
+  background-position: 0 141px, right 163px top 17px, right 413px top 13px, right 694px top 19px;
+  background-size: 34px 32px, 794px 155px, 42px 42px, 42px 42px;
+  background-repeat: repeat-x, no-repeat, no-repeat, no-repeat; }
+.map413 > img { position: absolute; right: 56px; top: -50px; width: 346px; height: auto; pointer-events: none; }
+.head413 { grid-column: 1 / 4; grid-row: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; min-width: 0; min-height: 36px; }
+.head413 > h2 { margin: 0; font-size: 22px; line-height: 1.35; }
+.map413 > small { grid-column: 1 / 4; grid-row: 2; max-width: 480px; color: #56657a; font-size: 15px; line-height: 1.5; }
+.km413 { grid-column: 1; grid-row: 3; display: flex; gap: 2px; margin-top: 16px; padding: 4px; background: white; border-radius: 12px; }
+.km413 > button { min-height: 38px; padding: 0 14px; color: #56657a; border-radius: 9px; font-size: 14px; font-weight: 600; white-space: nowrap; }
+.km413 > button:hover { background: var(--brand-soft); }
+.km413 > button[aria-pressed="true"] { background: var(--brand); color: white; }
+.map413 .location45-control { display: contents; }
+.map413 .location45-control > .row { gap: 8px; min-width: 0; }
+.map413 .location45-control > .row:first-child { grid-column: 2; grid-row: 3; flex-wrap: nowrap; margin-top: 16px; }
+.map413 .location45-control > .row:first-child > small { display: none; }
+.map413 .location45-control > .row ~ .row { grid-column: 1 / 4; grid-row: 4; margin-top: 12px; }
+.map413 .location45-control > .row ~ small { grid-column: 1 / 4; grid-row: 5; margin-top: 8px; }
+.map413 > p { grid-column: 1 / 4; grid-row: 6; margin-top: 10px; }
+.map413 > .nearby45-list { grid-column: 1 / -1; grid-row: 7; margin-top: 26px; padding: 2px 16px; background: white; border-radius: 12px; }
+.map413 .location45-control input { flex: 0 1 324px; width: auto; max-width: 100%; }
+.map413 .location45-control .btn { min-height: 46px; padding: 7px 18px; font-size: 15px; background: white; color: var(--brand); border: 1px solid #c7d6ec; border-radius: 10px; }
+.map413 .location45-control .btn .ico { width: 19px; height: 19px; margin-right: 6px; vertical-align: -4px; }
+.map413 .location45-control > .row:first-child > .btn { white-space: nowrap; }
+.map413 .location45-control > .row:first-child > .btn:first-child { background: var(--brand); color: white; border-color: var(--brand); }
+@media (max-width: 1320px) {
+  .nearby45.map413 { grid-template-columns: minmax(0, 1fr) 316px;
+    background-position: 0 199px, right -17px top 59px, right 366px top 26px, right 448px top 30px;
+    background-size: 34px 32px, 882px 172px, 32px 32px, 32px 32px; }
+  .map413 > img { right: 28px; width: 316px; }
+  .head413, .map413 > small, .km413, .map413 .location45-control > .row:first-child, .map413 .location45-control > .row ~ .row, .map413 .location45-control > .row ~ small, .map413 > p { grid-column: 1; }
+  .km413 { justify-self: start; }
+  .map413 .location45-control > .row:first-child { grid-row: 4; margin-top: 12px; }
+  .map413 .location45-control > .row ~ .row { grid-row: 5; }
+  .map413 .location45-control > .row ~ small { grid-row: 6; }
+  .map413 > p { grid-row: 7; }
+  .map413 > .nearby45-list { grid-row: 8; }
+}
+@media (max-width: 1000px) {
+  .nearby45.map413 { grid-template-columns: minmax(0, 1fr); margin: 84px 0 22px; padding: 0 16px 16px;
+    background-position: 50% 68px, 50% -26px, calc(50% + 152px) 10px, calc(50% - 152px) 10px;
+    background-size: 26px 24.5px, 607px 118px, 26px 26px, 26px 26px; }
+  .map413 > img { position: static; justify-self: center; width: 262px; margin: -64px 0 4px; }
+  .map413 > img, .head413, .map413 > small, .km413, .map413 .location45-control > .row, .map413 .location45-control > .row ~ .row, .map413 .location45-control > .row:first-child, .map413 .location45-control > .row ~ small, .map413 > p, .map413 > .nearby45-list { grid-row: auto; }
+  .map413 > small { order: 1; }
+  .km413 { order: 2; }
+  .map413 .location45-control > * { order: 3; }
+  .map413 > p, .map413 > .nearby45-list { order: 4; }
+  .head413 > h2 { font-size: 19px; }
+  .map413 > small { font-size: 14px; }
+  .km413 { justify-self: stretch; margin-top: 10px; }
+  .km413 > button { flex: 1; min-height: 40px; padding: 0; font-size: 13px; }
+  .map413 .location45-control > .row:first-child { margin-top: 10px; }
+  .map413 .location45-control > .row:first-child > .btn { flex: 1; white-space: normal; }
+  .map413 .location45-control input { flex: 1 1 140px; }
+}
+/* 지도 옆에 자리가 없는 아주 좁은 화면에서는 해와 달을 뺀다. */
+@media (max-width: 370px) {
+  .nearby45.map413 { background-size: 26px 24.5px, 607px 118px, 0 0, 0 0; }
+}
+
+/* 관리자의 태그 인기 집계. */
+.popular411 { margin-bottom: 18px; }
+.popular411 .tag-table-wrap { max-height: 420px; overflow: auto; }
+.sample411 { margin-left: 8px; padding: 3px 8px; border-radius: 8px; border: 1px dashed #7b8a9d; color: #475569; font-size: 13px; font-weight: 600; }
+.warn411 { color: #B42318; font-weight: 600; }

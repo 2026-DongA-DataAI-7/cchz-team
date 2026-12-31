@@ -1,0 +1,12 @@
+[
+  {
+    "loginId": "test",
+    "salt": "e1776bb97af0bce492d9816df9a63847",
+    "hash": "45bb17a25c0d8db85da00dbd6a9d739110ed1c71999bf81295b6daa6672be17e0f8cd74e56a493a4de7cb21a265c61e05c1f99ce0d37eb3a40f29469357c5f47"
+  },
+  {
+    "loginId": "testshop",
+    "salt": "4f39bd8582d6af94fb0a359b55f51991",
+    "hash": "04a399aecca7f8cfb6cd5f21898341d11a31933529e7789c3f66edde8170969ea3d93e76768a26c851b7a7ff7ca324a92e490578e89ae3717afa0902128ade5c"
+  }
+]

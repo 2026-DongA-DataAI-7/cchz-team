@@ -1,0 +1,8 @@
+.env
+node_modules/
+dist/
+__pycache__/
+*.tmp
+data/local/
+apps/web/public/assets/places/
+debate/

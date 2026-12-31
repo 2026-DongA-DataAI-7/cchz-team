@@ -1,0 +1,5 @@
+
+> nadeuri-integrated-prototype@4.8.7 build
+> node scripts/build.js
+
+Build complete: dist/ (offline React source modules, syntax checked)

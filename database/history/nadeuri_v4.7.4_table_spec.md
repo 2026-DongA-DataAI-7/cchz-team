@@ -1,0 +1,894 @@
+# 나들이 v4.7.4 테이블 명세서
+
+대분류는 category.category_name, 원본 업종은 content.original_category, 세부 분류는 content.subcategory에 저장한다. NULL일 때만 content_detail.extra_detail의 $.subcategory를 호환 조회하고, 값이 없으면 shared/categories.js로 판정한다. 기존 JSON은 보존하며 신규 분류를 중복 기록하지 않는다. 관리자 정정은 MySQL 콘텐츠의 정식 컬럼을 갱신한다. 로컬 입점 검토본과 시연용 게시물은 메모리에서 관리한다.
+
+Oracle MySQL 8.0.16+ · InnoDB · utf8mb4_0900_ai_ci · 39개 테이블 · 299개 컬럼 · 6개 뷰 · 5개 트리거
+
+빈 스키마에서 nadeuri_v4.7.4_schema.sql 하나만 적용한다. 내부 키는 BIGINT UNSIGNED이며 외부 요청에는 service_id를 사용한다. DATETIME(3)은 UTC, 방문 시각과 영업 시각은 한국 현지 시각, 금액은 원 단위 정수다. NULL은 미확인 값으로 0과 구별한다.
+
+## 적용 방법
+
+|DB 상태|실행할 파일|
+|---|---|
+|신규 빈 DB|`nadeuri_v4.7.4_schema.sql` 한 번|
+|v4.7.0~v4.7.3 인증 패치 완료|백업과 쓰기 중단 후 `migrate_v4.7.3_to_v4.7.4.sql` 한 번|
+|v4.6 인증 컬럼 없음|백업 후 `phone_v47.sql`, 위 이전 SQL 순서|
+
+신규 스키마와 이전 SQL은 함께 실행하지 않는다. 이전 시 읽기 뷰를 재생성하므로 기존 사용자 정의 권한과 정의를 확인한다. DDL은 자동 커밋되며 재실행하지 않는다. 이전 후 NULL 분류는 관리자가 확인해 저장할 수 있다.
+
+- 회원 테이블에 인증 여부·시각·제공자·마스킹 번호·비교용 해시·중복 방지용 생성 컬럼을 추가했다. 기존 회원의 초기값은 미인증이다.
+- 인증된 번호는 가입 대기, 사업자 검토, 활성 상태를 통틀어 한 계정만 보유할 수 있다. 반려·탈퇴 시 생성 컬럼은 NULL이 된다. 인증 정보를 직접 입력할 경우 반드시 유효한 해시를 함께 저장해야 한다.
+- v4.7.4 서버는 기존 MySQL 회원의 인증 정보를 읽고 갱신한다. 시연 계정과 가입·리뷰는 메모리, 배너는 로컬 JSON, 일정은 브라우저 저장소를 사용한다. SQL 실행만으로 시연 계정이나 이 데이터가 생성되지는 않는다.
+
+## v4.2에서 v4.6까지의 주요 변경
+
+- travel_plan은 half_day와 day에 0박, overnight에 1~30박을 저장한다. 기존 1n2d와 2n3d는 각각 overnight 1박과 2박으로 대응한다. day_no는 1부터 nights+1까지 허용한다.
+- mode는 car, walk, publictraffic, bicycle 중 하나다. 위치 검색은 위도·경도 복합 인덱스로 범위를 좁힌 뒤 실제 거리를 계산한다.
+- walk_in과 reservation_visit은 각각 1, 0, NULL이다. 사이트 예약은 활성 상품과 잔여 회차를 별도로 확인한다.
+- audit_log의 가격 변경은 같은 연결에서 @actor_id를 지정해야 한다. 이전 또는 이후 값이 NULL인 변경도 기록한다.
+- activity_event는 회원 행동을 분리한다. 조회하지 않은 항목을 부정 평가로 간주하지 않는다. tag_type은 그룹 매핑과 겹쳐 제거했고 대표 태그명에 고유 제약을 추가했다.
+
+## 테이블 목록
+
+|번호|테이블|용도|컬럼 수|
+|---:|---|---|---:|
+|1|`member`|회원정보|23|
+|2|`member_consent`|회원 약관 동의 이력|7|
+|3|`business`|사업자 정보|13|
+|4|`category`|콘텐츠 분류|3|
+|5|`source`|데이터 출처|5|
+|6|`region`|행정구역|6|
+|7|`content`|전통문화 콘텐츠|22|
+|8|`content_detail`|콘텐츠 상세정보|12|
+|9|`content_image`|콘텐츠 이미지|7|
+|10|`content_revision`|입점 콘텐츠 검토본|10|
+|11|`content_item`|콘텐츠 세부 항목|10|
+|12|`audit_log`|관리 작업 이력|10|
+|13|`tag_group`|태그 그룹|3|
+|14|`tag`|통합 태그|3|
+|15|`tag_term`|태그 표기·동의어·번역|6|
+|16|`tag_group_mapping`|태그 그룹 연결|2|
+|17|`tag_relation`|연관 태그|3|
+|18|`content_tag`|콘텐츠 태그|6|
+|19|`member_interest`|회원 관심정보|3|
+|20|`favorite`|찜한 콘텐츠|3|
+|21|`assistant_question`|AI 추천 질문|7|
+|22|`booking_offer`|체험 예약 설정|11|
+|23|`offer_time`|예약 기본 회차|2|
+|24|`reservation_slot`|날짜별 예약 회차|5|
+|25|`guest_contact`|비회원 예약 연락처|5|
+|26|`booking_owner`|예약 주체|3|
+|27|`reservation_hold`|예약 결제 대기|19|
+|28|`reservation`|예약 정보|9|
+|29|`reservation_history`|예약 상태 변경 이력|6|
+|30|`review`|리뷰|12|
+|31|`review_image`|리뷰 이미지|4|
+|32|`review_report`|리뷰 신고|5|
+|33|`travel_plan`|여행 일정|11|
+|34|`travel_plan_item`|여행 일정 상세|8|
+|35|`recommendation_feedback`|추천 피드백|4|
+|36|`inquiry`|고객 문의|11|
+|37|`notification_setting`|알림 수신 설정|4|
+|38|`notification`|알림 이벤트|11|
+|39|`activity_event`|추천 행동 기록|5|
+
+## 01 · 회원정보 · `member`
+
+|컬럼|의미|데이터형|NULL 허용|기본값 또는 생성 규칙|키 및 참조|
+|---|---|---|---|---|---|
+|`member_id`|내부 식별자|BIGINT UNSIGNED|불가|AUTO_INCREMENT|PK|
+|`service_id`|외부문자열ID|VARCHAR(100)|불가|—|—|
+|`login_id`|로그인아이디|VARCHAR(50)|불가|—|—|
+|`password_hash`|비밀번호해시|VARCHAR(255)|불가|—|—|
+|`password_salt`|해시솔트|VARCHAR(64)|불가|—|—|
+|`email`|이메일|VARCHAR(254)|가능|—|—|
+|`email_verified_at`|이메일 인증 시각|DATETIME(3)|가능|—|—|
+|`nickname`|닉네임|VARCHAR(30)|불가|—|—|
+|`nickname_code`|구분코드|CHAR(4)|가능|—|—|
+|`role`|회원권한|VARCHAR(20)|불가|DEFAULT 'member'|—|
+|`account_status`|계정상태|VARCHAR(20)|불가|DEFAULT 'pending'|—|
+|`profile_image_ref`|프로필이미지|VARCHAR(500)|가능|—|—|
+|`avatar_type`|기본프로필|VARCHAR(10)|불가|DEFAULT 'neutral'|—|
+|`interest_enabled`|개인화사용|BOOLEAN|불가|DEFAULT TRUE|—|
+|`created_at`|생성시각|DATETIME(3)|불가|DEFAULT CURRENT_TIMESTAMP(3)|—|
+|`updated_at`|변경시각|DATETIME(3)|불가|DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3)|—|
+|`last_login_at`|최근로그인|DATETIME(3)|가능|—|—|
+|`phone_verified`|휴대폰 번호 인증 여부|BOOLEAN|불가|DEFAULT FALSE|—|
+|`phone_verified_at`|휴대폰 인증 시각 · UTC|DATETIME(3)|가능|NULL|—|
+|`phone_provider`|인증 제공자|VARCHAR(24)|가능|NULL|—|
+|`phone_masked`|마스킹한 번호|VARCHAR(20)|가능|NULL|—|
+|`phone_hash`|정규화 번호의 HMAC-SHA256 16진수|CHAR(64) CHARACTER SET ascii|가능|NULL|—|
+|`active_phone_hash`|중복 방지용 해시|CHAR(64)|가능|인증 완료 및 active·pending·review이면 phone_hash, 그 외 NULL · STORED|UNIQUE|
+
+- UNIQUE KEY `uq_active_phone` (`active_phone_hash`)
+
+- UNIQUE KEY `uq_member_1` (`service_id`)
+
+- UNIQUE KEY `uq_member_2` (`login_id`)
+
+- UNIQUE KEY `uq_member_3` (`email`)
+
+- UNIQUE KEY `uq_member_4` (`nickname`, `nickname_code`)
+
+- CONSTRAINT `ck_member_1` CHECK (role IN ('member','partner','admin','root'))
+
+- CONSTRAINT `ck_member_2` CHECK (account_status IN ('pending','review','active','rejected','withdrawn'))
+
+- CONSTRAINT `ck_member_3` CHECK (avatar_type IN ('neutral','blue','pink'))
+
+- CONSTRAINT `ck_member_4` CHECK (interest_enabled IN (0,1))
+
+## 02 · 회원 약관 동의 이력 · `member_consent`
+
+|컬럼|의미|데이터형|NULL 허용|기본값 또는 생성 규칙|키 및 참조|
+|---|---|---|---|---|---|
+|`consent_id`|내부 식별자|BIGINT UNSIGNED|불가|AUTO_INCREMENT|PK|
+|`member_id`|연결 식별자|BIGINT UNSIGNED|불가|—|FK → member.member_id|
+|`version`|버전|VARCHAR(50)|불가|—|—|
+|`terms_yn`|약관동의|BOOLEAN|가능|—|—|
+|`privacy_yn`|개인정보동의|BOOLEAN|가능|—|—|
+|`marketing_yn`|마케팅동의|BOOLEAN|불가|—|—|
+|`created_at`|생성시각|DATETIME(3)|불가|DEFAULT CURRENT_TIMESTAMP(3)|—|
+
+- KEY `ix_member_consent_1` (`member_id`, `created_at`)
+
+- CONSTRAINT `ck_member_consent_1` CHECK (terms_yn IN (0,1))
+
+- CONSTRAINT `ck_member_consent_2` CHECK (privacy_yn IN (0,1))
+
+- CONSTRAINT `ck_member_consent_3` CHECK (marketing_yn IN (0,1))
+
+## 03 · 사업자 정보 · `business`
+
+|컬럼|의미|데이터형|NULL 허용|기본값 또는 생성 규칙|키 및 참조|
+|---|---|---|---|---|---|
+|`business_id`|내부 식별자|BIGINT UNSIGNED|불가|AUTO_INCREMENT|PK|
+|`member_id`|연결 식별자|BIGINT UNSIGNED|불가|—|FK → member.member_id|
+|`registration_no`|사업자등록번호|CHAR(10)|불가|—|—|
+|`company_name`|상호명|VARCHAR(160)|불가|—|—|
+|`representative`|대표자|VARCHAR(160)|불가|—|—|
+|`opened_on`|개업일|DATE|불가|—|—|
+|`address`|전체주소|VARCHAR(255)|불가|—|—|
+|`sector`|업종|VARCHAR(160)|불가|—|—|
+|`verification_data`|검증자료|JSON|가능|—|—|
+|`rejection_reason`|반려사유|VARCHAR(400)|가능|—|—|
+|`created_at`|생성시각|DATETIME(3)|불가|DEFAULT CURRENT_TIMESTAMP(3)|—|
+|`reviewed_at`|검토시각|DATETIME(3)|가능|—|—|
+|`reviewer_id`|연결 식별자|BIGINT UNSIGNED|가능|—|FK → member.member_id|
+
+- UNIQUE KEY `uq_business_1` (`member_id`)
+
+- UNIQUE KEY `uq_business_2` (`registration_no`)
+
+## 04 · 콘텐츠 분류 · `category`
+
+|컬럼|의미|데이터형|NULL 허용|기본값 또는 생성 규칙|키 및 참조|
+|---|---|---|---|---|---|
+|`category_id`|내부 식별자|BIGINT UNSIGNED|불가|AUTO_INCREMENT|PK|
+|`category_name`|분류명|VARCHAR(50)|불가|—|—|
+|`sort_order`|표시순서|INT UNSIGNED|불가|DEFAULT 0|—|
+
+- UNIQUE KEY `uq_category_1` (`category_name`)
+
+## 05 · 데이터 출처 · `source`
+
+|컬럼|의미|데이터형|NULL 허용|기본값 또는 생성 규칙|키 및 참조|
+|---|---|---|---|---|---|
+|`source_id`|내부 식별자|BIGINT UNSIGNED|불가|AUTO_INCREMENT|PK|
+|`source_code`|출처코드|VARCHAR(80)|불가|—|—|
+|`source_name`|출처명|VARCHAR(150)|불가|—|—|
+|`source_url`|원문주소|VARCHAR(500)|가능|—|—|
+|`usage_terms`|이용조건|TEXT|가능|—|—|
+
+- UNIQUE KEY `uq_source_1` (`source_code`)
+
+## 06 · 행정구역 · `region`
+
+|컬럼|의미|데이터형|NULL 허용|기본값 또는 생성 규칙|키 및 참조|
+|---|---|---|---|---|---|
+|`region_id`|내부 식별자|BIGINT UNSIGNED|불가|AUTO_INCREMENT|PK|
+|`service_id`|외부문자열ID|VARCHAR(100)|불가|—|—|
+|`parent_region_id`|연결 식별자|BIGINT UNSIGNED|가능|—|FK → region.region_id|
+|`region_name`|지역명|VARCHAR(100)|불가|—|—|
+|`abbr`|지역약칭|VARCHAR(50)|불가|—|—|
+|`aliases`|별칭|JSON|가능|—|—|
+
+- UNIQUE KEY `uq_region_1` (`service_id`)
+
+## 07 · 전통문화 콘텐츠 · `content`
+
+|컬럼|의미|데이터형|NULL 허용|기본값 또는 생성 규칙|키 및 참조|
+|---|---|---|---|---|---|
+|`content_id`|내부 식별자|BIGINT UNSIGNED|불가|AUTO_INCREMENT|PK|
+|`service_id`|외부문자열ID|VARCHAR(100)|불가|—|—|
+|`category_id`|연결 식별자|BIGINT UNSIGNED|불가|—|FK → category.category_id|
+|`source_id`|연결 식별자|BIGINT UNSIGNED|가능|—|FK → source.source_id|
+|`source_record_id`|원천자료ID|VARCHAR(150)|가능|—|—|
+|`business_id`|연결 식별자|BIGINT UNSIGNED|가능|—|FK → business.business_id|
+|`content_name`|콘텐츠명|VARCHAR(200)|불가|—|—|
+|`original_category`|원본분류|VARCHAR(50)|불가|—|—|
+|`subcategory`|세부 분류|VARCHAR(50)|가능|NULL|복합 인덱스 2열|
+|`region_id`|연결 식별자|BIGINT UNSIGNED|가능|—|FK → region.region_id|
+|`region_text`|지역표기|VARCHAR(100)|가능|—|—|
+|`address`|전체주소|VARCHAR(255)|가능|—|—|
+|`latitude`|위도(WGS84)|DECIMAL(9,6)|가능|—|—|
+|`longitude`|경도(WGS84)|DECIMAL(9,6)|가능|—|—|
+|`description`|소개|TEXT|가능|—|—|
+|`source_url`|원문주소|VARCHAR(500)|가능|—|—|
+|`publication_status`|게시상태|VARCHAR(20)|불가|DEFAULT 'draft'|—|
+|`operating_status`|영업상태|VARCHAR(20)|불가|DEFAULT 'unknown'|—|
+|`recommend_yn`|추천허용|CHAR(1)|불가|DEFAULT 'N'|—|
+|`is_demo`|시연여부|BOOLEAN|불가|DEFAULT FALSE|—|
+|`checked_at`|확인일|DATE|가능|—|—|
+|`duplicate_of`|원본콘텐츠|BIGINT UNSIGNED|가능|—|FK → content.content_id|
+
+- UNIQUE KEY `uq_content_1` (`service_id`)
+
+- UNIQUE KEY `uq_content_2` (`source_id`, `source_record_id`)
+
+- UNIQUE KEY `uq_content_3` (`business_id`)
+
+- KEY ix_geo (latitude, longitude)
+
+- CHECK (latitude IS NULL OR latitude <> 0 OR longitude <> 0)
+
+- KEY `ix_content_category_subcategory` (`category_id`, `subcategory`)
+- KEY `ix_content_1` (`region_id`, `category_id`, `publication_status`)
+
+- CONSTRAINT `ck_content_1` CHECK (publication_status IN ('draft','public','suspended'))
+
+- CONSTRAINT `ck_content_2` CHECK (operating_status IN ('open','temporary_closed','closed','unknown'))
+
+- CONSTRAINT `ck_content_3` CHECK (recommend_yn IN ('Y','N'))
+
+- CONSTRAINT `ck_content_4` CHECK (is_demo IN (0,1))
+
+- CONSTRAINT `ck_content_5` CHECK ((latitude IS NULL AND longitude IS NULL) OR (latitude IS NOT NULL AND longitude IS NOT NULL AND latitude BETWEEN -90 AND 90 AND longitude BETWEEN -180 AND 180))
+
+## 08 · 콘텐츠 상세정보 · `content_detail`
+
+|컬럼|의미|데이터형|NULL 허용|기본값 또는 생성 규칙|키 및 참조|
+|---|---|---|---|---|---|
+|`content_id`|내부 식별자|BIGINT UNSIGNED|불가|—|PK · FK → content.content_id|
+|`walk_in`|상시방문가능여부|BOOLEAN|가능|—|—|
+|`reservation_visit`|예약방문가능여부|BOOLEAN|가능|—|—|
+|`selection_year`|선정유효연도|SMALLINT UNSIGNED|가능|—|—|
+|`opening_hours`|영업안내|VARCHAR(255)|가능|—|—|
+|`closed_days`|휴무일|VARCHAR(255)|가능|—|—|
+|`price_info`|가격안내|VARCHAR(255)|가능|—|—|
+|`display_price_krw`|표시금액|BIGINT UNSIGNED|가능|—|—|
+|`phone`|연락처|VARCHAR(50)|가능|—|—|
+|`reservation_info`|예약안내|VARCHAR(255)|가능|—|—|
+|`website_url`|홈페이지|VARCHAR(500)|가능|—|—|
+|`extra_detail`|분류별상세|JSON|가능|—|—|
+
+- CHECK (walk_in IN (0,1) AND reservation_visit IN (0,1))
+
+## 09 · 콘텐츠 이미지 · `content_image`
+
+|컬럼|의미|데이터형|NULL 허용|기본값 또는 생성 규칙|키 및 참조|
+|---|---|---|---|---|---|
+|`image_id`|내부 식별자|BIGINT UNSIGNED|불가|AUTO_INCREMENT|PK|
+|`content_id`|연결 식별자|BIGINT UNSIGNED|불가|—|FK → content.content_id|
+|`image_ref`|이미지경로|VARCHAR(500)|불가|—|—|
+|`image_source`|사진출처|VARCHAR(200)|가능|—|—|
+|`rights`|사용권한|VARCHAR(200)|가능|—|—|
+|`is_reference`|참고사진여부|BOOLEAN|불가|DEFAULT FALSE|—|
+|`sort_order`|표시순서|INT UNSIGNED|불가|—|—|
+
+- UNIQUE KEY `uq_content_image_1` (`content_id`, `sort_order`)
+
+- CONSTRAINT `ck_content_image_1` CHECK (is_reference IN (0,1))
+
+## 10 · 입점 콘텐츠 검토본 · `content_revision`
+
+|컬럼|의미|데이터형|NULL 허용|기본값 또는 생성 규칙|키 및 참조|
+|---|---|---|---|---|---|
+|`revision_id`|내부 식별자|BIGINT UNSIGNED|불가|AUTO_INCREMENT|PK|
+|`service_id`|외부문자열ID|VARCHAR(100)|불가|—|—|
+|`business_id`|연결 식별자|BIGINT UNSIGNED|불가|—|FK → business.business_id|
+|`content_id`|연결 식별자|BIGINT UNSIGNED|가능|—|FK → content.content_id|
+|`payload`|제출자료|JSON|불가|—|—|
+|`review_status`|검토상태|VARCHAR(20)|불가|—|—|
+|`reviewer_id`|연결 식별자|BIGINT UNSIGNED|가능|—|FK → member.member_id|
+|`review_reason`|검토사유|VARCHAR(400)|가능|—|—|
+|`created_at`|생성시각|DATETIME(3)|불가|DEFAULT CURRENT_TIMESTAMP(3)|—|
+|`reviewed_at`|검토시각|DATETIME(3)|가능|—|—|
+
+- UNIQUE KEY `uq_content_revision_1` (`service_id`)
+
+- KEY `ix_content_revision_1` (`business_id`, `review_status`)
+
+- CONSTRAINT `ck_content_revision_1` CHECK (review_status IN ('draft','pending','approved','rejected'))
+
+## 11 · 콘텐츠 세부 항목 · `content_item`
+
+|컬럼|의미|데이터형|NULL 허용|기본값 또는 생성 규칙|키 및 참조|
+|---|---|---|---|---|---|
+|`item_id`|내부 식별자|BIGINT UNSIGNED|불가|AUTO_INCREMENT|PK|
+|`content_id`|연결 식별자|BIGINT UNSIGNED|불가|—|FK → content.content_id|
+|`item_type`|세부종류|VARCHAR(20)|불가|—|—|
+|`title`|제목|VARCHAR(100)|불가|—|—|
+|`description`|소개|VARCHAR(500)|가능|—|—|
+|`price_krw`|항목가격|BIGINT UNSIGNED|가능|—|—|
+|`stock_info`|재고|DECIMAL(12,2)|가능|—|—|
+|`duration_minutes`|진행시간(분)|SMALLINT UNSIGNED|가능|—|—|
+|`image_ref`|이미지경로|VARCHAR(500)|가능|—|—|
+|`sort_order`|표시순서|INT UNSIGNED|불가|—|—|
+
+- UNIQUE KEY `uq_content_item_1` (`content_id`, `sort_order`)
+
+- CONSTRAINT `ck_content_item_1` CHECK (item_type IN ('experience','product','room','menu','event'))
+
+- CONSTRAINT `ck_content_item_2` CHECK (duration_minutes IS NULL OR duration_minutes <= 1440)
+
+- CONSTRAINT `ck_content_item_3` CHECK (stock_info IS NULL OR stock_info >= 0)
+
+## 12 · 관리 작업 이력 · `audit_log`
+
+|컬럼|의미|데이터형|NULL 허용|기본값 또는 생성 규칙|키 및 참조|
+|---|---|---|---|---|---|
+|`audit_id`|내부 식별자|BIGINT UNSIGNED|불가|AUTO_INCREMENT|PK|
+|`actor_id`|처리회원|BIGINT UNSIGNED|가능|—|FK → member.member_id|
+|`action`|처리내용|VARCHAR(100)|불가|—|—|
+|`target_type`|대상종류|VARCHAR(50)|불가|—|—|
+|`target_ref`|대상식별값|VARCHAR(200)|가능|—|—|
+|`reason`|사유|TEXT|가능|—|—|
+|`change_data`|변경내역|JSON|가능|—|—|
+|`created_at`|생성시각|DATETIME(3)|불가|DEFAULT CURRENT_TIMESTAMP(3)|—|
+|`before_price`|변경전금액|BIGINT UNSIGNED|가능|—|—|
+|`after_price`|변경후금액|BIGINT UNSIGNED|가능|—|—|
+
+- KEY `ix_audit_log_1` (`target_type`, `target_ref`, `created_at`)
+
+## 13 · 태그 그룹 · `tag_group`
+
+|컬럼|의미|데이터형|NULL 허용|기본값 또는 생성 규칙|키 및 참조|
+|---|---|---|---|---|---|
+|`group_id`|내부 식별자|BIGINT UNSIGNED|불가|AUTO_INCREMENT|PK|
+|`name`|이름|VARCHAR(100)|불가|—|—|
+|`normalized_name`|정규화명|VARCHAR(120)|불가|—|—|
+
+- UNIQUE KEY `uq_tag_group_1` (`normalized_name`)
+
+## 14 · 통합 태그 · `tag`
+
+|컬럼|의미|데이터형|NULL 허용|기본값 또는 생성 규칙|키 및 참조|
+|---|---|---|---|---|---|
+|`tag_id`|내부 식별자|BIGINT UNSIGNED|불가|AUTO_INCREMENT|PK|
+|`tag_name`|대표태그명|VARCHAR(100)|불가|—|—|
+|`use_yn`|사용여부|CHAR(1)|불가|DEFAULT 'Y'|—|
+
+- UNIQUE KEY uq_tag_name (tag_name)
+
+- CHECK (CHAR_LENGTH(TRIM(tag_name)) > 0)
+
+- CONSTRAINT `ck_tag_1` CHECK (use_yn IN ('Y','N'))
+
+## 15 · 태그 표기·동의어·번역 · `tag_term`
+
+|컬럼|의미|데이터형|NULL 허용|기본값 또는 생성 규칙|키 및 참조|
+|---|---|---|---|---|---|
+|`term_id`|내부 식별자|BIGINT UNSIGNED|불가|AUTO_INCREMENT|PK|
+|`tag_id`|연결 식별자|BIGINT UNSIGNED|불가|—|FK → tag.tag_id|
+|`term_text`|표기문자열|VARCHAR(120)|불가|—|—|
+|`normalized_term`|정규화어휘|VARCHAR(160) COLLATE utf8mb4_bin|불가|—|—|
+|`term_type`|표기유형|VARCHAR(20)|불가|—|—|
+|`language_code`|언어코드|VARCHAR(10)|가능|—|—|
+
+- UNIQUE KEY `uq_tag_term_1` (`normalized_term`)
+
+- CONSTRAINT `ck_tag_term_1` CHECK (term_type IN ('canonical','alias','translation'))
+
+## 16 · 태그 그룹 연결 · `tag_group_mapping`
+
+|컬럼|의미|데이터형|NULL 허용|기본값 또는 생성 규칙|키 및 참조|
+|---|---|---|---|---|---|
+|`tag_id`|내부 식별자|BIGINT UNSIGNED|불가|—|PK · FK → tag.tag_id|
+|`group_id`|내부 식별자|BIGINT UNSIGNED|불가|—|PK · FK → tag_group.group_id|
+
+## 17 · 연관 태그 · `tag_relation`
+
+|컬럼|의미|데이터형|NULL 허용|기본값 또는 생성 규칙|키 및 참조|
+|---|---|---|---|---|---|
+|`from_tag_id`|내부 식별자|BIGINT UNSIGNED|불가|—|PK · FK → tag.tag_id|
+|`to_tag_id`|내부 식별자|BIGINT UNSIGNED|불가|—|PK · FK → tag.tag_id|
+|`relation_type`|관계유형|VARCHAR(30)|불가|—|PK|
+
+- CONSTRAINT `ck_tag_relation_1` CHECK (from_tag_id <> to_tag_id)
+
+## 18 · 콘텐츠 태그 · `content_tag`
+
+|컬럼|의미|데이터형|NULL 허용|기본값 또는 생성 규칙|키 및 참조|
+|---|---|---|---|---|---|
+|`content_id`|내부 식별자|BIGINT UNSIGNED|불가|—|PK · FK → content.content_id|
+|`tag_id`|내부 식별자|BIGINT UNSIGNED|불가|—|PK · FK → tag.tag_id|
+|`frequency`|실측빈도|INT UNSIGNED|가능|—|—|
+|`is_original`|원본연결|BOOLEAN|불가|DEFAULT FALSE|—|
+|`is_assigned`|수동연결|BOOLEAN|불가|DEFAULT FALSE|—|
+|`is_detached`|연결해제|BOOLEAN|불가|DEFAULT FALSE|—|
+
+- CONSTRAINT `ck_content_tag_1` CHECK (is_original IN (0,1))
+
+- CONSTRAINT `ck_content_tag_2` CHECK (is_assigned IN (0,1))
+
+- CONSTRAINT `ck_content_tag_3` CHECK (is_detached IN (0,1))
+
+- CONSTRAINT `ck_content_tag_4` CHECK (is_original = 1 OR is_assigned = 1)
+
+## 19 · 회원 관심정보 · `member_interest`
+
+|컬럼|의미|데이터형|NULL 허용|기본값 또는 생성 규칙|키 및 참조|
+|---|---|---|---|---|---|
+|`member_id`|내부 식별자|BIGINT UNSIGNED|불가|—|PK · FK → member.member_id|
+|`tag_id`|내부 식별자|BIGINT UNSIGNED|불가|—|PK · FK → tag.tag_id|
+|`created_at`|생성시각|DATETIME(3)|불가|DEFAULT CURRENT_TIMESTAMP(3)|—|
+
+## 20 · 찜한 콘텐츠 · `favorite`
+
+|컬럼|의미|데이터형|NULL 허용|기본값 또는 생성 규칙|키 및 참조|
+|---|---|---|---|---|---|
+|`member_id`|내부 식별자|BIGINT UNSIGNED|불가|—|PK · FK → member.member_id|
+|`content_id`|내부 식별자|BIGINT UNSIGNED|불가|—|PK · FK → content.content_id|
+|`created_at`|생성시각|DATETIME(3)|불가|DEFAULT CURRENT_TIMESTAMP(3)|—|
+
+- KEY `ix_favorite_1` (`member_id`, `created_at`)
+
+## 21 · AI 추천 질문 · `assistant_question`
+
+|컬럼|의미|데이터형|NULL 허용|기본값 또는 생성 규칙|키 및 참조|
+|---|---|---|---|---|---|
+|`question_id`|내부 식별자|BIGINT UNSIGNED|불가|AUTO_INCREMENT|PK|
+|`service_id`|외부문자열ID|VARCHAR(100)|불가|—|—|
+|`language_code`|언어코드|CHAR(2)|불가|—|—|
+|`category_name`|분류명|VARCHAR(50)|불가|—|—|
+|`question_text`|질문내용|VARCHAR(200)|불가|—|—|
+|`is_active`|활성여부|BOOLEAN|불가|DEFAULT TRUE|—|
+|`sort_order`|표시순서|INT UNSIGNED|불가|DEFAULT 0|—|
+
+- UNIQUE KEY `uq_assistant_question_1` (`service_id`)
+
+- CONSTRAINT `ck_assistant_question_1` CHECK (language_code IN ('ko','en','ja'))
+
+- CONSTRAINT `ck_assistant_question_2` CHECK (is_active IN (0,1))
+
+## 22 · 체험 예약 설정 · `booking_offer`
+
+|컬럼|의미|데이터형|NULL 허용|기본값 또는 생성 규칙|키 및 참조|
+|---|---|---|---|---|---|
+|`offer_id`|내부 식별자|BIGINT UNSIGNED|불가|AUTO_INCREMENT|PK|
+|`content_id`|연결 식별자|BIGINT UNSIGNED|불가|—|FK → content.content_id|
+|`booking_type`|인원별또는단독|VARCHAR(20)|불가|—|—|
+|`capacity`|회차정원|SMALLINT UNSIGNED|불가|—|—|
+|`unit_price_krw`|예약단가|BIGINT UNSIGNED|불가|—|—|
+|`min_minutes`|최소시간(분)|SMALLINT UNSIGNED|불가|—|—|
+|`max_minutes`|최대시간(분)|SMALLINT UNSIGNED|불가|—|—|
+|`prep_minutes`|준비시간(분)|SMALLINT UNSIGNED|불가|DEFAULT 0|—|
+|`open_time`|영업시작|TIME|불가|—|—|
+|`close_time`|영업종료|TIME|불가|—|—|
+|`is_active`|활성여부|BOOLEAN|불가|DEFAULT TRUE|—|
+
+- UNIQUE KEY `uq_booking_offer_1` (`content_id`)
+
+- CONSTRAINT `ck_booking_offer_1` CHECK (booking_type IN ('person','exclusive'))
+
+- CONSTRAINT `ck_booking_offer_2` CHECK (capacity > 0)
+
+- CONSTRAINT `ck_booking_offer_3` CHECK (unit_price_krw > 0)
+
+- CONSTRAINT `ck_booking_offer_4` CHECK (min_minutes BETWEEN 1 AND 1440)
+
+- CONSTRAINT `ck_booking_offer_5` CHECK (max_minutes BETWEEN min_minutes AND 1440)
+
+- CONSTRAINT `ck_booking_offer_6` CHECK (prep_minutes <= 1440)
+
+- CONSTRAINT `ck_booking_offer_7` CHECK (close_time > open_time)
+
+- CONSTRAINT `ck_booking_offer_8` CHECK (is_active IN (0,1))
+
+## 23 · 예약 기본 회차 · `offer_time`
+
+|컬럼|의미|데이터형|NULL 허용|기본값 또는 생성 규칙|키 및 참조|
+|---|---|---|---|---|---|
+|`offer_id`|내부 식별자|BIGINT UNSIGNED|불가|—|PK · FK → booking_offer.offer_id|
+|`start_time`|시작시간|TIME|불가|—|PK|
+
+## 24 · 날짜별 예약 회차 · `reservation_slot`
+
+|컬럼|의미|데이터형|NULL 허용|기본값 또는 생성 규칙|키 및 참조|
+|---|---|---|---|---|---|
+|`slot_id`|회차ID|BIGINT UNSIGNED|불가|AUTO_INCREMENT|PK|
+|`offer_id`|연결 식별자|BIGINT UNSIGNED|불가|—|FK → booking_offer.offer_id|
+|`starts_at`|회차시작시각|DATETIME(3)|불가|—|—|
+|`capacity`|회차정원|SMALLINT UNSIGNED|불가|—|—|
+|`blocked_units`|차단수량|SMALLINT UNSIGNED|불가|DEFAULT 0|—|
+
+- UNIQUE KEY `uq_reservation_slot_1` (`offer_id`, `starts_at`)
+
+- CONSTRAINT `ck_reservation_slot_1` CHECK (capacity > 0)
+
+- CONSTRAINT `ck_reservation_slot_2` CHECK (blocked_units <= capacity)
+
+## 25 · 비회원 예약 연락처 · `guest_contact`
+
+|컬럼|의미|데이터형|NULL 허용|기본값 또는 생성 규칙|키 및 참조|
+|---|---|---|---|---|---|
+|`guest_id`|내부 식별자|BIGINT UNSIGNED|불가|AUTO_INCREMENT|PK|
+|`email_ciphertext`|암호화이메일|VARBINARY(1024)|불가|—|—|
+|`email_lookup_hmac`|이메일조회용검증값|BINARY(32)|불가|—|—|
+|`verified_at`|검증시각|DATETIME(3)|불가|—|—|
+|`is_demo`|시연여부|BOOLEAN|불가|DEFAULT TRUE|—|
+
+- UNIQUE KEY `uq_guest_contact_1` (`email_lookup_hmac`, `is_demo`)
+
+- CONSTRAINT `ck_guest_contact_1` CHECK (is_demo IN (0,1))
+
+## 26 · 예약 주체 · `booking_owner`
+
+|컬럼|의미|데이터형|NULL 허용|기본값 또는 생성 규칙|키 및 참조|
+|---|---|---|---|---|---|
+|`owner_id`|내부 식별자|BIGINT UNSIGNED|불가|AUTO_INCREMENT|PK|
+|`member_id`|연결 식별자|BIGINT UNSIGNED|가능|—|FK → member.member_id|
+|`guest_id`|연결 식별자|BIGINT UNSIGNED|가능|—|FK → guest_contact.guest_id|
+
+- UNIQUE KEY `uq_booking_owner_1` (`member_id`)
+
+- UNIQUE KEY `uq_booking_owner_2` (`guest_id`)
+
+- CONSTRAINT `ck_booking_owner_1` CHECK ((member_id IS NOT NULL AND guest_id IS NULL) OR (member_id IS NULL AND guest_id IS NOT NULL))
+
+## 27 · 예약 결제 대기 · `reservation_hold`
+
+|컬럼|의미|데이터형|NULL 허용|기본값 또는 생성 규칙|키 및 참조|
+|---|---|---|---|---|---|
+|`hold_id`|내부 식별자|BIGINT UNSIGNED|불가|AUTO_INCREMENT|PK|
+|`service_id`|외부문자열ID|VARCHAR(100)|불가|—|—|
+|`owner_id`|연결 식별자|BIGINT UNSIGNED|불가|—|FK → booking_owner.owner_id|
+|`slot_id`|회차ID|BIGINT UNSIGNED|불가|—|FK → reservation_slot.slot_id|
+|`request_id`|중복요청방지키|VARCHAR(100)|불가|—|—|
+|`quantity`|인원수|SMALLINT UNSIGNED|불가|—|—|
+|`reserved_units`|점유수량|SMALLINT UNSIGNED|불가|—|—|
+|`booking_type`|인원별또는단독|VARCHAR(20)|불가|—|—|
+|`unit_price_krw`|예약단가|BIGINT UNSIGNED|불가|—|—|
+|`amount_krw`|총액|BIGINT UNSIGNED|불가|—|—|
+|`name_snapshot`|예약당시명칭|VARCHAR(200)|불가|—|—|
+|`min_minutes`|최소시간(분)|SMALLINT UNSIGNED|불가|—|—|
+|`max_minutes`|최대시간(분)|SMALLINT UNSIGNED|불가|—|—|
+|`prep_minutes`|준비시간(분)|SMALLINT UNSIGNED|불가|—|—|
+|`policy_snapshot`|예약당시정책|VARCHAR(500)|불가|—|—|
+|`expires_at`|만료시각|DATETIME(3)|불가|—|—|
+|`state`|진행단계|VARCHAR(20)|불가|—|—|
+|`active_guard`|유효선점중복방지|TINYINT|가능|GENERATED ALWAYS AS (CASE WHEN state IN ('held','consumed') THEN 1 ELSE NULL END) STORED|—|
+|`created_at`|생성시각|DATETIME(3)|불가|DEFAULT CURRENT_TIMESTAMP(3)|—|
+
+- UNIQUE KEY `uq_reservation_hold_1` (`service_id`)
+
+- UNIQUE KEY `uq_reservation_hold_2` (`owner_id`, `request_id`)
+
+- UNIQUE KEY `uq_reservation_hold_3` (`owner_id`, `slot_id`, `active_guard`)
+
+- KEY `ix_reservation_hold_1` (`slot_id`, `state`, `expires_at`)
+
+- CONSTRAINT `ck_reservation_hold_1` CHECK (state IN ('held','consumed','released','expired','cancelled'))
+
+- CONSTRAINT `ck_reservation_hold_2` CHECK (booking_type IN ('person','exclusive'))
+
+- CONSTRAINT `ck_reservation_hold_3` CHECK (quantity BETWEEN 1 AND 100)
+
+- CONSTRAINT `ck_reservation_hold_4` CHECK (reserved_units >= quantity)
+
+- CONSTRAINT `ck_reservation_hold_5` CHECK (unit_price_krw > 0)
+
+- CONSTRAINT `ck_reservation_hold_6` CHECK (amount_krw = unit_price_krw * CASE WHEN booking_type = 'exclusive' THEN 1 ELSE quantity END)
+
+- CONSTRAINT `ck_reservation_hold_7` CHECK (min_minutes BETWEEN 1 AND 1440)
+
+- CONSTRAINT `ck_reservation_hold_8` CHECK (max_minutes BETWEEN min_minutes AND 1440)
+
+- CONSTRAINT `ck_reservation_hold_9` CHECK (prep_minutes <= 1440)
+
+## 28 · 예약 정보 · `reservation`
+
+|컬럼|의미|데이터형|NULL 허용|기본값 또는 생성 규칙|키 및 참조|
+|---|---|---|---|---|---|
+|`reservation_id`|내부 식별자|BIGINT UNSIGNED|불가|AUTO_INCREMENT|PK|
+|`service_id`|외부문자열ID|VARCHAR(100)|불가|—|—|
+|`hold_id`|연결 식별자|BIGINT UNSIGNED|불가|—|FK → reservation_hold.hold_id|
+|`status`|처리상태|VARCHAR(20)|불가|DEFAULT 'confirmed'|—|
+|`payment_service_id`|결제식별자|VARCHAR(100)|불가|—|—|
+|`payment_status`|결제상태|VARCHAR(20)|불가|DEFAULT 'paid_demo'|—|
+|`refunded_krw`|환불금액|BIGINT UNSIGNED|불가|DEFAULT 0|—|
+|`cancel_reason`|취소사유|VARCHAR(200)|가능|—|—|
+|`created_at`|생성시각|DATETIME(3)|불가|DEFAULT CURRENT_TIMESTAMP(3)|—|
+
+- UNIQUE KEY `uq_reservation_1` (`service_id`)
+
+- UNIQUE KEY `uq_reservation_2` (`hold_id`)
+
+- UNIQUE KEY `uq_reservation_3` (`payment_service_id`)
+
+- CONSTRAINT `ck_reservation_1` CHECK (status IN ('confirmed','completed','cancelled','no_show'))
+
+- CONSTRAINT `ck_reservation_2` CHECK (payment_status IN ('paid_demo','refunded_demo'))
+
+- CONSTRAINT `ck_reservation_3` CHECK ((status = 'cancelled' AND payment_status = 'refunded_demo') OR (status <> 'cancelled' AND payment_status = 'paid_demo' AND refunded_krw = 0))
+
+## 29 · 예약 상태 변경 이력 · `reservation_history`
+
+|컬럼|의미|데이터형|NULL 허용|기본값 또는 생성 규칙|키 및 참조|
+|---|---|---|---|---|---|
+|`history_id`|내부 식별자|BIGINT UNSIGNED|불가|AUTO_INCREMENT|PK|
+|`reservation_id`|연결 식별자|BIGINT UNSIGNED|불가|—|FK → reservation.reservation_id|
+|`status`|처리상태|VARCHAR(20)|불가|—|—|
+|`actor_id`|처리회원|BIGINT UNSIGNED|가능|—|FK → member.member_id|
+|`reason`|사유|VARCHAR(200)|가능|—|—|
+|`created_at`|생성시각|DATETIME(3)|불가|DEFAULT CURRENT_TIMESTAMP(3)|—|
+
+- KEY `ix_reservation_history_1` (`reservation_id`, `created_at`)
+
+- CONSTRAINT `ck_reservation_history_1` CHECK (status IN ('confirmed','completed','cancelled','no_show'))
+
+## 30 · 리뷰 · `review`
+
+|컬럼|의미|데이터형|NULL 허용|기본값 또는 생성 규칙|키 및 참조|
+|---|---|---|---|---|---|
+|`review_id`|내부 식별자|BIGINT UNSIGNED|불가|AUTO_INCREMENT|PK|
+|`service_id`|외부문자열ID|VARCHAR(100)|불가|—|—|
+|`member_id`|연결 식별자|BIGINT UNSIGNED|불가|—|FK → member.member_id|
+|`content_id`|연결 식별자|BIGINT UNSIGNED|불가|—|FK → content.content_id|
+|`reservation_id`|연결 식별자|BIGINT UNSIGNED|가능|—|FK → reservation.reservation_id|
+|`general_guard`|일반리뷰중복방지|TINYINT|가능|GENERATED ALWAYS AS (CASE WHEN reservation_id IS NULL THEN 1 ELSE NULL END) STORED|—|
+|`score`|평점|TINYINT UNSIGNED|불가|—|—|
+|`review_text`|리뷰본문|VARCHAR(800)|불가|—|—|
+|`is_hidden`|숨김여부|BOOLEAN|불가|DEFAULT FALSE|—|
+|`hidden_reason`|숨김사유|VARCHAR(200)|가능|—|—|
+|`reply_text`|답글|VARCHAR(800)|가능|—|—|
+|`created_at`|생성시각|DATETIME(3)|불가|DEFAULT CURRENT_TIMESTAMP(3)|—|
+
+- UNIQUE KEY `uq_review_1` (`service_id`)
+
+- UNIQUE KEY `uq_review_2` (`reservation_id`)
+
+- UNIQUE KEY `uq_review_3` (`member_id`, `content_id`, `general_guard`)
+
+- KEY `ix_review_1` (`content_id`, `is_hidden`, `created_at`)
+
+- CONSTRAINT `ck_review_1` CHECK (score BETWEEN 1 AND 5)
+
+- CONSTRAINT `ck_review_2` CHECK (is_hidden IN (0,1))
+
+## 31 · 리뷰 이미지 · `review_image`
+
+|컬럼|의미|데이터형|NULL 허용|기본값 또는 생성 규칙|키 및 참조|
+|---|---|---|---|---|---|
+|`review_image_id`|내부 식별자|BIGINT UNSIGNED|불가|AUTO_INCREMENT|PK|
+|`review_id`|연결 식별자|BIGINT UNSIGNED|불가|—|FK → review.review_id|
+|`image_ref`|이미지경로|VARCHAR(500)|불가|—|—|
+|`sort_order`|표시순서|TINYINT UNSIGNED|불가|—|—|
+
+- UNIQUE KEY `uq_review_image_1` (`review_id`, `sort_order`)
+
+- CONSTRAINT `ck_review_image_1` CHECK (sort_order BETWEEN 0 AND 4)
+
+## 32 · 리뷰 신고 · `review_report`
+
+|컬럼|의미|데이터형|NULL 허용|기본값 또는 생성 규칙|키 및 참조|
+|---|---|---|---|---|---|
+|`report_id`|내부 식별자|BIGINT UNSIGNED|불가|AUTO_INCREMENT|PK|
+|`review_id`|연결 식별자|BIGINT UNSIGNED|불가|—|FK → review.review_id|
+|`member_id`|연결 식별자|BIGINT UNSIGNED|불가|—|FK → member.member_id|
+|`reason`|사유|VARCHAR(200)|불가|—|—|
+|`created_at`|생성시각|DATETIME(3)|불가|DEFAULT CURRENT_TIMESTAMP(3)|—|
+
+- UNIQUE KEY `uq_review_report_1` (`review_id`, `member_id`)
+
+## 33 · 여행 일정 · `travel_plan`
+
+|컬럼|의미|데이터형|NULL 허용|기본값 또는 생성 규칙|키 및 참조|
+|---|---|---|---|---|---|
+|`plan_id`|내부 식별자|BIGINT UNSIGNED|불가|AUTO_INCREMENT|PK|
+|`member_id`|연결 식별자|BIGINT UNSIGNED|불가|—|FK → member.member_id|
+|`service_id`|외부문자열ID|VARCHAR(100)|불가|—|—|
+|`mode`|이동수단|VARCHAR(16)|불가|DEFAULT 'car'|—|
+|`nights`|숙박일수(0~30)|TINYINT UNSIGNED|불가|DEFAULT 0|—|
+|`plan_name`|일정명|VARCHAR(50)|불가|—|—|
+|`region_id`|연결 식별자|BIGINT UNSIGNED|가능|—|FK → region.region_id|
+|`start_date`|여행시작일|DATE|가능|—|—|
+|`plan_length`|일정유형|VARCHAR(20)|불가|—|—|
+|`party_size`|여행인원|SMALLINT UNSIGNED|불가|—|—|
+|`updated_at`|변경시각|DATETIME(3)|불가|DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3)|—|
+
+- UNIQUE KEY uq_plan_service (service_id)
+
+- CHECK (mode IN ('car','walk','publictraffic','bicycle'))
+
+- UNIQUE KEY `uq_travel_plan_1` (`member_id`, `plan_name`)
+
+- CONSTRAINT `ck_travel_plan_1` CHECK ((plan_length IN ('half_day','day') AND nights=0) OR (plan_length='overnight' AND nights BETWEEN 1 AND 30))
+
+- CONSTRAINT `ck_travel_plan_2` CHECK (party_size > 0)
+
+## 34 · 여행 일정 상세 · `travel_plan_item`
+
+|컬럼|의미|데이터형|NULL 허용|기본값 또는 생성 규칙|키 및 참조|
+|---|---|---|---|---|---|
+|`plan_item_id`|내부 식별자|BIGINT UNSIGNED|불가|AUTO_INCREMENT|PK|
+|`plan_id`|연결 식별자|BIGINT UNSIGNED|불가|—|FK → travel_plan.plan_id|
+|`content_id`|연결 식별자|BIGINT UNSIGNED|불가|—|FK → content.content_id|
+|`reservation_id`|연결 식별자|BIGINT UNSIGNED|가능|—|FK → reservation.reservation_id|
+|`day_no`|일차(1~31)|TINYINT UNSIGNED|불가|—|—|
+|`sort_order`|표시순서|INT UNSIGNED|불가|—|—|
+|`visit_time`|방문시각|TIME|가능|—|—|
+|`stay_minutes`|체류시간(분)|SMALLINT UNSIGNED|가능|—|—|
+
+- CHECK (stay_minutes BETWEEN 1 AND 1440)
+
+- UNIQUE KEY `uq_travel_plan_item_1` (`plan_id`, `day_no`, `sort_order`)
+
+- CONSTRAINT `ck_travel_plan_item_1` CHECK (day_no BETWEEN 1 AND 31)
+
+## 35 · 추천 피드백 · `recommendation_feedback`
+
+|컬럼|의미|데이터형|NULL 허용|기본값 또는 생성 규칙|키 및 참조|
+|---|---|---|---|---|---|
+|`member_id`|내부 식별자|BIGINT UNSIGNED|불가|—|PK · FK → member.member_id|
+|`content_id`|내부 식별자|BIGINT UNSIGNED|불가|—|PK · FK → content.content_id|
+|`feedback_type`|피드백종류|VARCHAR(20)|불가|—|—|
+|`updated_at`|변경시각|DATETIME(3)|불가|DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3)|—|
+
+- CONSTRAINT `ck_recommendation_feedback_1` CHECK (feedback_type IN ('hide','like','dislike'))
+
+## 36 · 고객 문의 · `inquiry`
+
+|컬럼|의미|데이터형|NULL 허용|기본값 또는 생성 규칙|키 및 참조|
+|---|---|---|---|---|---|
+|`inquiry_id`|내부 식별자|BIGINT UNSIGNED|불가|AUTO_INCREMENT|PK|
+|`service_id`|외부문자열ID|VARCHAR(100)|불가|—|—|
+|`member_id`|연결 식별자|BIGINT UNSIGNED|불가|—|FK → member.member_id|
+|`content_id`|연결 식별자|BIGINT UNSIGNED|가능|—|FK → content.content_id|
+|`inquiry_type`|문의분류|VARCHAR(20)|불가|—|—|
+|`status`|처리상태|VARCHAR(20)|불가|DEFAULT 'received'|—|
+|`inquiry_text`|문의본문|VARCHAR(800)|불가|—|—|
+|`answer_text`|답변|VARCHAR(800)|가능|—|—|
+|`answerer_id`|답변회원|BIGINT UNSIGNED|가능|—|FK → member.member_id|
+|`created_at`|생성시각|DATETIME(3)|불가|DEFAULT CURRENT_TIMESTAMP(3)|—|
+|`answered_at`|답변시각|DATETIME(3)|가능|—|—|
+
+- UNIQUE KEY `uq_inquiry_1` (`service_id`)
+
+- CONSTRAINT `ck_inquiry_1` CHECK (inquiry_type IN ('service','correction'))
+
+- CONSTRAINT `ck_inquiry_2` CHECK (status IN ('received','answered'))
+
+- CONSTRAINT `ck_inquiry_3` CHECK ((status = 'received' AND answer_text IS NULL AND answered_at IS NULL) OR (status = 'answered' AND answer_text IS NOT NULL AND answered_at IS NOT NULL))
+
+## 37 · 알림 수신 설정 · `notification_setting`
+
+|컬럼|의미|데이터형|NULL 허용|기본값 또는 생성 규칙|키 및 참조|
+|---|---|---|---|---|---|
+|`member_id`|내부 식별자|BIGINT UNSIGNED|불가|—|PK · FK → member.member_id|
+|`notification_type`|알림종류|VARCHAR(20)|불가|—|PK|
+|`enabled`|활성여부|BOOLEAN|불가|—|—|
+|`updated_at`|변경시각|DATETIME(3)|불가|DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3)|—|
+
+- CONSTRAINT `ck_notification_setting_1` CHECK (notification_type IN ('all','booking','cancel','reply','review','schedule','pending','approval','report','inquiry','promo','recommend'))
+
+- CONSTRAINT `ck_notification_setting_2` CHECK (enabled IN (0,1))
+
+## 38 · 알림 이벤트 · `notification`
+
+|컬럼|의미|데이터형|NULL 허용|기본값 또는 생성 규칙|키 및 참조|
+|---|---|---|---|---|---|
+|`notification_id`|내부 식별자|BIGINT UNSIGNED|불가|AUTO_INCREMENT|PK|
+|`service_id`|외부문자열ID|VARCHAR(100)|가능|—|—|
+|`member_id`|연결 식별자|BIGINT UNSIGNED|불가|—|FK → member.member_id|
+|`notification_type`|알림종류|VARCHAR(20)|불가|—|—|
+|`event_key_hash`|이벤트키해시|BINARY(32)|불가|—|—|
+|`event_key`|이벤트키|TEXT|불가|—|—|
+|`message`|안내문|TEXT|가능|—|—|
+|`target_data`|대상정보|JSON|가능|—|—|
+|`is_suppressed`|알림숨김|BOOLEAN|불가|DEFAULT FALSE|—|
+|`created_at`|생성시각|DATETIME(3)|불가|DEFAULT CURRENT_TIMESTAMP(3)|—|
+|`read_at`|읽은시각|DATETIME(3)|가능|—|—|
+
+- UNIQUE KEY `uq_notification_1` (`service_id`)
+
+- UNIQUE KEY `uq_notification_2` (`member_id`, `event_key_hash`)
+
+- KEY `ix_notification_1` (`member_id`, `is_suppressed`, `read_at`, `created_at`)
+
+- CONSTRAINT `ck_notification_1` CHECK (notification_type IN ('booking','cancel','reply','review','schedule','pending','approval','report','inquiry','promo','recommend'))
+
+- CONSTRAINT `ck_notification_2` CHECK (is_suppressed IN (0,1))
+
+- CONSTRAINT `ck_notification_3` CHECK ((is_suppressed = 1 AND read_at IS NULL) OR (is_suppressed = 0 AND message IS NOT NULL))
+
+## 39 · 추천 행동 기록 · `activity_event`
+
+|컬럼|의미|데이터형|NULL 허용|기본값 또는 생성 규칙|키 및 참조|
+|---|---|---|---|---|---|
+|`event_id`|내부 식별자|BIGINT UNSIGNED|불가|AUTO_INCREMENT|PK|
+|`member_id`|연결 식별자|BIGINT UNSIGNED|불가|—|FK → member.member_id|
+|`content_id`|연결 식별자|BIGINT UNSIGNED|불가|—|FK → content.content_id|
+|`event_type`|행동종류|VARCHAR(30)|불가|—|—|
+|`created_at`|생성시각|DATETIME(3)|불가|DEFAULT CURRENT_TIMESTAMP(3)|—|
+
+- KEY ix_activity (member_id, created_at)
+
+- CHECK (event_type IN ('view','click','favorite','unfavorite','plan_add','confirmed','cancelled','not_interested'))
+
+## 조회 뷰와 변경 검증
+
+아래 구문은 스키마 원문에서 추출했다.
+
+```sql
+CREATE VIEW active_content_tag AS
+SELECT ct.content_id, ct.tag_id, ct.frequency
+FROM content_tag ct JOIN tag t ON t.tag_id = ct.tag_id
+WHERE t.use_yn = 'Y' AND ct.is_detached = 0
+  AND (ct.is_original = 1 OR ct.is_assigned = 1);
+
+CREATE VIEW active_member_interest AS
+SELECT mi.member_id, mi.tag_id
+FROM member_interest mi JOIN tag t ON t.tag_id = mi.tag_id
+JOIN `member` m ON m.member_id = mi.member_id
+WHERE t.use_yn = 'Y' AND m.interest_enabled = 1;
+
+CREATE VIEW active_tag_relation AS
+SELECT r.* FROM tag_relation r
+JOIN tag a ON a.tag_id = r.from_tag_id
+JOIN tag b ON b.tag_id = r.to_tag_id
+WHERE a.use_yn = 'Y' AND b.use_yn = 'Y';
+
+CREATE VIEW public_recommendable_content AS
+SELECT * FROM content WHERE publication_status = 'public'
+  AND operating_status NOT IN ('closed','temporary_closed') AND recommend_yn = 'Y' AND duplicate_of IS NULL;
+-- Callers must additionally apply access, demo policy, region, category and actual booking availability.
+
+CREATE VIEW member_open_reservation_count AS
+SELECT o.member_id, COUNT(*) AS reservation_count
+FROM reservation r JOIN reservation_hold h ON h.hold_id = r.hold_id
+JOIN booking_owner o ON o.owner_id = h.owner_id
+WHERE r.status = 'confirmed' AND o.member_id IS NOT NULL GROUP BY o.member_id;
+-- LEFT JOIN with `member` and COALESCE(count,0) to display zero.
+
+CREATE VIEW member_unread_notification_count AS
+SELECT member_id, COUNT(*) AS unread_count FROM notification
+WHERE is_suppressed = 0 AND read_at IS NULL GROUP BY member_id;
+
+DELIMITER $$
+CREATE TRIGGER audit_booking_offer AFTER UPDATE ON booking_offer FOR EACH ROW
+BEGIN
+  IF NOT (OLD.unit_price_krw <=> NEW.unit_price_krw) THEN
+    IF @actor_id IS NULL THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='Missing price actor'; END IF;
+    INSERT INTO audit_log(actor_id, action, target_type, target_ref, before_price, after_price)
+    VALUES (@actor_id,'price_change','booking_offer',NEW.offer_id,OLD.unit_price_krw,NEW.unit_price_krw);
+  END IF;
+END$$
+CREATE TRIGGER audit_content_detail AFTER UPDATE ON content_detail FOR EACH ROW
+BEGIN
+  IF NOT (OLD.display_price_krw <=> NEW.display_price_krw) THEN
+    IF @actor_id IS NULL THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='Missing price actor'; END IF;
+    INSERT INTO audit_log(actor_id, action, target_type, target_ref, before_price, after_price)
+    VALUES (@actor_id,'price_change','content_detail',NEW.content_id,OLD.display_price_krw,NEW.display_price_krw);
+  END IF;
+END$$
+CREATE TRIGGER plan_day_insert BEFORE INSERT ON travel_plan_item FOR EACH ROW
+BEGIN
+  DECLARE max_day INT;
+  SELECT nights+1 INTO max_day FROM travel_plan WHERE plan_id=NEW.plan_id FOR UPDATE;
+  IF NEW.day_no>max_day THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='Day beyond plan'; END IF;
+END$$
+CREATE TRIGGER plan_day_update BEFORE UPDATE ON travel_plan_item FOR EACH ROW
+BEGIN
+  DECLARE max_day INT;
+  SELECT nights+1 INTO max_day FROM travel_plan WHERE plan_id=NEW.plan_id FOR UPDATE;
+  IF NEW.day_no>max_day THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='Day beyond plan'; END IF;
+END$$
+CREATE TRIGGER plan_shorten BEFORE UPDATE ON travel_plan FOR EACH ROW
+BEGIN
+  IF NEW.nights<OLD.nights AND EXISTS (SELECT 1 FROM travel_plan_item WHERE plan_id=OLD.plan_id AND day_no>NEW.nights+1 FOR UPDATE)
+  THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='Move stops before shortening plan'; END IF;
+END$$
+DELIMITER ;
+```

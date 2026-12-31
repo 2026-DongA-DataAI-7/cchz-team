@@ -1,0 +1,1241 @@
+
+> nadeuri-integrated-prototype@4.8.7 test
+> node --test tests/*.test.js
+
+TAP version 13
+# Subtest: snapshot version, vector coordinates, source provenance
+ok 1 - snapshot version, vector coordinates, source provenance
+  ---
+  duration_ms: 1.947391
+  type: 'test'
+  ...
+# Subtest: direct match deduplicates tags and preserves unknown denominator
+ok 2 - direct match deduplicates tags and preserves unknown denominator
+  ---
+  duration_ms: 0.900036
+  type: 'test'
+  ...
+# Subtest: explicit exclusions and visit constraints do not silently widen
+ok 3 - explicit exclusions and visit constraints do not silently widen
+  ---
+  duration_ms: 25.819962
+  type: 'test'
+  ...
+# Subtest: ads are separate and preserve real match score
+ok 4 - ads are separate and preserve real match score
+  ---
+  duration_ms: 5.399938
+  type: 'test'
+  ...
+# Subtest: HTTP end-to-end registration/login/session/favorites and deletion
+ok 5 - HTTP end-to-end registration/login/session/favorites and deletion
+  ---
+  duration_ms: 337.73896
+  type: 'test'
+  ...
+# Subtest: category queries return every public ID, including untagged names
+ok 6 - category queries return every public ID, including untagged names
+  ---
+  duration_ms: 168.469167
+  type: 'test'
+  ...
+# Subtest: explicit subcategories override fallback, and tag scope follows the selected child
+ok 7 - explicit subcategories override fallback, and tag scope follows the selected child
+  ---
+  duration_ms: 1.200293
+  type: 'test'
+  ...
+# Subtest: partner submission, approval, admin correction and category search stay consistent
+ok 8 - partner submission, approval, admin correction and category search stay consistent
+  ---
+  duration_ms: 17.41714
+  type: 'test'
+  ...
+# PERF [{"name":"전체 10,000곳","days":1,"ms":330,"heapMB":33,"checked":36514,"stops":8},{"name":"전체 10,000곳","days":3,"ms":323,"heapMB":14,"checked":104066,"stops":28},{"name":"전체 10,000곳","days":31,"ms":802,"heapMB":21,"checked":563279,"stops":126},{"name":"한 지역 1,000곳","days":1,"ms":162,"heapMB":-37,"checked":3007,"stops":7},{"name":"한 지역 1,000곳","days":3,"ms":140,"heapMB":11,"checked":9216,"stops":22},{"name":"한 지역 1,000곳","days":31,"ms":156,"heapMB":20,"checked":34472,"stops":50}]
+# Subtest: hours, closed days and check-in are read only in exact forms
+ok 9 - hours, closed days and check-in are read only in exact forms
+  ---
+  duration_ms: 2.145978
+  type: 'test'
+  ...
+# Subtest: notes name only what is unknown
+ok 10 - notes name only what is unknown
+  ---
+  duration_ms: 0.38554
+  type: 'test'
+  ...
+# Subtest: three-day course keeps meals, breakfast, stay, end time and every rule
+ok 11 - three-day course keeps meals, breakfast, stay, end time and every rule
+  ---
+  duration_ms: 13.18231
+  type: 'test'
+  ...
+# Subtest: the same input gives the same course and never edits the input
+ok 12 - the same input gives the same course and never edits the input
+  ---
+  duration_ms: 20.852325
+  type: 'test'
+  ...
+# Subtest: breakfast follows departure: too early and too late are skipped with a reason
+ok 13 - breakfast follows departure: too early and too late are skipped with a reason
+  ---
+  duration_ms: 23.620302
+  type: 'test'
+  ...
+# Subtest: cafes and bars are not lunch or dinner, a cafe may be breakfast, unknown kinds come last
+ok 14 - cafes and bars are not lunch or dinner, a cafe may be breakfast, unknown kinds come last
+  ---
+  duration_ms: 0.745374
+  type: 'test'
+  ...
+# Subtest: closed days, closed operation and places closing during the visit are never recommended
+ok 15 - closed days, closed operation and places closing during the visit are never recommended
+  ---
+  duration_ms: 0.56036
+  type: 'test'
+  ...
+# Subtest: boundary minutes: lunch at 13:00, dinner end and stay at 21:00 pass, one minute more fails
+ok 16 - boundary minutes: lunch at 13:00, dinner end and stay at 21:00 pass, one minute more fails
+  ---
+  duration_ms: 0.811255
+  type: 'test'
+  ...
+# Subtest: no dinner: the stay is still added and nothing new starts from 17:00
+ok 17 - no dinner: the stay is still added and nothing new starts from 17:00
+  ---
+  duration_ms: 1.184948
+  type: 'test'
+  ...
+# Subtest: half day ends five hours after departure or at 21:00
+ok 18 - half day ends five hours after departure or at 21:00
+  ---
+  duration_ms: 1.538805
+  type: 'test'
+  ...
+# Subtest: late departure explains an empty day
+ok 19 - late departure explains an empty day
+  ---
+  duration_ms: 0.409437
+  type: 'test'
+  ...
+# Subtest: few candidates: missing meal and stay each keep a reason
+ok 20 - few candidates: missing meal and stay each keep a reason
+  ---
+  duration_ms: 0.196396
+  type: 'test'
+  ...
+# Subtest: bookings stay fixed, meals move around them, conflicts are only reported
+ok 21 - bookings stay fixed, meals move around them, conflicts are only reported
+  ---
+  duration_ms: 9.268159
+  type: 'test'
+  ...
+# Subtest: times set by the user stay, overlap is reported and nothing is inserted between
+ok 22 - times set by the user stay, overlap is reported and nothing is inserted between
+  ---
+  duration_ms: 0.899502
+  type: 'test'
+  ...
+# Subtest: places chosen by the user are kept even when they break a rule
+ok 23 - places chosen by the user are kept even when they break a rule
+  ---
+  duration_ms: 1.597754
+  type: 'test'
+  ...
+# Subtest: one workshop per specific tag in the whole trip, for any theme
+ok 24 - one workshop per specific tag in the whole trip, for any theme
+  ---
+  duration_ms: 14.052939
+  type: 'test'
+  ...
+# Subtest: detours, distance limit, interest and similarity decide in that order
+ok 25 - detours, distance limit, interest and similarity decide in that order
+  ---
+  duration_ms: 1.049633
+  type: 'test'
+  ...
+# Subtest: verified places first, unknown only when nothing else fits; same group is avoided but allowed
+ok 26 - verified places first, unknown only when nothing else fits; same group is avoided but allowed
+  ---
+  duration_ms: 0.667279
+  type: 'test'
+  ...
+# Subtest: unknown travel reserves 30 minutes, is labelled, and never precedes a booking
+ok 27 - unknown travel reserves 30 minutes, is labelled, and never precedes a booking
+  ---
+  duration_ms: 0.438767
+  type: 'test'
+  ...
+# Subtest: free time is filled first, then shown once before the meal, never under ten minutes
+ok 28 - free time is filled first, then shown once before the meal, never under ten minutes
+  ---
+  duration_ms: 3.80792
+  type: 'test'
+  ...
+# Subtest: settings change results without touching rules in code
+ok 29 - settings change results without touching rules in code
+  ---
+  duration_ms: 10.281845
+  type: 'test'
+  ...
+# Subtest: check-in: arrival waits for check-in and never passes its end
+ok 30 - check-in: arrival waits for check-in and never passes its end
+  ---
+  duration_ms: 0.750098
+  type: 'test'
+  ...
+# Subtest: real routes: fixed order only, at most two retries a day, failure keeps estimates
+ok 31 - real routes: fixed order only, at most two retries a day, failure keeps estimates
+  ---
+  duration_ms: 38.102381
+  type: 'test'
+  ...
+# Subtest: changing the date only updates warnings
+ok 32 - changing the date only updates warnings
+  ---
+  duration_ms: 0.271563
+  type: 'test'
+  ...
+# Subtest: stop settings are per day; the old form opens, saves and reopens without loss
+ok 33 - stop settings are per day; the old form opens, saves and reopens without loss
+  ---
+  duration_ms: 0.834581
+  type: 'test'
+  ...
+# Subtest: assistant keeps its response form and uses the same rules
+ok 34 - assistant keeps its response form and uses the same rules
+  ---
+  duration_ms: 12.586132
+  type: 'test'
+  ...
+# Subtest: planner: free time stays out of numbers, routes and saved places; roles and reasons stay on screen
+ok 35 - planner: free time stays out of numbers, routes and saved places; roles and reasons stay on screen
+  ---
+  duration_ms: 113.380457
+  type: 'test'
+  ...
+# Subtest: planner: repeated stay has separate times, date and travel changes keep user times
+ok 36 - planner: repeated stay has separate times, date and travel changes keep user times
+  ---
+  duration_ms: 10.063853
+  type: 'test'
+  ...
+# Subtest: planner: a new course replaces recommended places and keeps the user's
+ok 37 - planner: a new course replaces recommended places and keeps the user's
+  ---
+  duration_ms: 7.530064
+  type: 'test'
+  ...
+# Subtest: drafts from the assistant split at the stay and become meals
+ok 38 - drafts from the assistant split at the stay and become meals
+  ---
+  duration_ms: 4.855486
+  type: 'test'
+  ...
+# Subtest: performance: 10,000 and 1,000 candidates
+ok 39 - performance: 10,000 and 1,000 candidates
+  ---
+  duration_ms: 1930.351378
+  type: 'test'
+  ...
+# Subtest: assistant mounts and renders with the actual bundled React 16.0 runtime
+ok 40 - assistant mounts and renders with the actual bundled React 16.0 runtime
+  ---
+  duration_ms: 53.092113
+  type: 'test'
+  ...
+# Subtest: schema, specification, compatibility view, read priority and seed
+ok 41 - schema, specification, compatibility view, read priority and seed
+  ---
+  duration_ms: 5.513602
+  type: 'test'
+  ...
+# Subtest: travel and store partition all public records; aliases and tags resolve to current groups
+ok 42 - travel and store partition all public records; aliases and tags resolve to current groups
+  ---
+  duration_ms: 51.838656
+  type: 'test'
+  ...
+# Subtest: partner approval and search by current subcategory
+ok 43 - partner approval and search by current subcategory
+  ---
+  duration_ms: 23.734417
+  type: 'test'
+  ...
+# Subtest: admin cards, report history including hidden rows and completed transaction filter
+ok 44 - admin cards, report history including hidden rows and completed transaction filter
+  ---
+  duration_ms: 64.495217
+  type: 'test'
+  ...
+# Subtest: GPS, manual origin, radius, preferences and clear refresh the full lower strip
+ok 45 - GPS, manual origin, radius, preferences and clear refresh the full lower strip
+  ---
+  duration_ms: 14.531919
+  type: 'test'
+  ...
+# Subtest: missing coordinates split requests without skipping other legs; long paths overlap once
+ok 46 - missing coordinates split requests without skipping other legs; long paths overlap once
+  ---
+  duration_ms: 5.39939
+  type: 'test'
+  ...
+# Subtest: every mode estimates immediately and preserves confirmed times
+ok 47 - every mode estimates immediately and preserves confirmed times
+  ---
+  duration_ms: 0.744511
+  type: 'test'
+  ...
+# Subtest: planner refreshes after insertion, move, removal, origin, day and coordinate edits
+ok 48 - planner refreshes after insertion, move, removal, origin, day and coordinate edits
+  ---
+  duration_ms: 65.632931
+  type: 'test'
+  ...
+# Subtest: a failed public transport leg does not replace successful legs
+ok 49 - a failed public transport leg does not replace successful legs
+  ---
+  duration_ms: 9.064739
+  type: 'test'
+  ...
+# Subtest: partner tabs add separate on-site and store items
+ok 50 - partner tabs add separate on-site and store items
+  ---
+  duration_ms: 6.797173
+  type: 'test'
+  ...
+# Subtest: map callback fills both fields and cancels stale matches
+ok 51 - map callback fills both fields and cancels stale matches
+  ---
+  duration_ms: 0.512885
+  type: 'test'
+  ...
+# Subtest: won format, pasting and server price conversion
+ok 52 - won format, pasting and server price conversion
+  ---
+  duration_ms: 15.507407
+  type: 'test'
+  ...
+# Subtest: hours accept midnight, preserve legacy text and reject incomplete ranges
+ok 53 - hours accept midnight, preserve legacy text and reject incomplete ranges
+  ---
+  duration_ms: 0.650302
+  type: 'test'
+  ...
+# Subtest: multi-select preserves custom materials
+ok 54 - multi-select preserves custom materials
+  ---
+  duration_ms: 0.447409
+  type: 'test'
+  ...
+# Subtest: published links survive drafts, foreign store IDs are ignored and visit flags reflect guidance
+ok 55 - published links survive drafts, foreign store IDs are ignored and visit flags reflect guidance
+  ---
+  duration_ms: 9.676035
+  type: 'test'
+  ...
+# Subtest: missing and failed photos share one placeholder with the category icon and name
+ok 56 - missing and failed photos share one placeholder with the category icon and name
+  ---
+  duration_ms: 3.047738
+  type: 'test'
+  ...
+# Subtest: a source category without a group still gets its parent icon
+ok 57 - a source category without a group still gets its parent icon
+  ---
+  duration_ms: 0.182649
+  type: 'test'
+  ...
+# Subtest: empty addresses never reach the browser
+ok 58 - empty addresses never reach the browser
+  ---
+  duration_ms: 0.300523
+  type: 'test'
+  ...
+# Subtest: a failed address is not requested again, a different one is
+ok 59 - a failed address is not requested again, a different one is
+  ---
+  duration_ms: 0.200627
+  type: 'test'
+  ...
+# Subtest: the reference label is shown only together with its photo
+ok 60 - the reference label is shown only together with its photo
+  ---
+  duration_ms: 0.319935
+  type: 'test'
+  ...
+# Subtest: list cards always keep the photo area
+ok 61 - list cards always keep the photo area
+  ---
+  duration_ms: 0.590463
+  type: 'test'
+  ...
+# Subtest: product photos fall back in the store and in place details
+ok 62 - product photos fall back in the store and in place details
+  ---
+  duration_ms: 0.518992
+  type: 'test'
+  ...
+# (node:2255) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: ten half-star hit targets map to the compatible API and valid ranges
+ok 63 - ten half-star hit targets map to the compatible API and valid ranges
+  ---
+  duration_ms: 2.918624
+  type: 'test'
+  ...
+# Subtest: post editor updates current blocks, reorders photos, and retains plain text for old readers
+ok 64 - post editor updates current blocks, reorders photos, and retains plain text for old readers
+  ---
+  duration_ms: 19.176086
+  type: 'test'
+  ...
+# Subtest: closed day presets exclude weekdays, retain multiple weekdays and toggle off
+ok 65 - closed day presets exclude weekdays, retain multiple weekdays and toggle off
+  ---
+  duration_ms: 0.744301
+  type: 'test'
+  ...
+# Subtest: photo moderation removes body photos across place and item projections
+ok 66 - photo moderation removes body photos across place and item projections
+  ---
+  duration_ms: 0.889031
+  type: 'test'
+  ...
+# Subtest: server allows only typed post data and local JPEG photos
+ok 67 - server allows only typed post data and local JPEG photos
+  ---
+  duration_ms: 0.432478
+  type: 'test'
+  ...
+# Subtest: MySQL schema and migration agree, extracted score CHECK executes on SQLite
+ok 68 - MySQL schema and migration agree, extracted score CHECK executes on SQLite
+  ---
+  duration_ms: 1.018063
+  type: 'test'
+  ...
+# Subtest: MySQL product update keeps structured post JSON, price, revision and stock guard
+ok 69 - MySQL product update keeps structured post JSON, price, revision and stock guard
+  ---
+  duration_ms: 1.229362
+  type: 'test'
+  ...
+# Subtest: an administrative correction keeps approved photos and paragraph formatting
+ok 70 - an administrative correction keeps approved photos and paragraph formatting
+  ---
+  duration_ms: 2.821413
+  type: 'test'
+  ...
+# Subtest: multiple body photos append without a count cap and keep text typed during encoding
+ok 71 - multiple body photos append without a count cap and keep text typed during encoding
+  ---
+  duration_ms: 0.955195
+  type: 'test'
+  ...
+# Subtest: inline text retains neighboring styles and removes only the highlighted style
+ok 72 - inline text retains neighboring styles and removes only the highlighted style
+  ---
+  duration_ms: 1.571239
+  type: 'test'
+  ...
+# Subtest: inserting, replacing and deleting across spans preserves text, line breaks and previous paragraph format
+ok 73 - inserting, replacing and deleting across spans preserves text, line breaks and previous paragraph format
+  ---
+  duration_ms: 0.232615
+  type: 'test'
+  ...
+# Subtest: accept custom sizes and registered fonts only, reject inconsistent runs
+ok 74 - accept custom sizes and registered fonts only, reject inconsistent runs
+  ---
+  duration_ms: 0.197458
+  type: 'test'
+  ...
+# Subtest: compact header budgets separate space for search, controls and the row gap
+ok 75 - compact header budgets separate space for search, controls and the row gap
+  ---
+  duration_ms: 0.230728
+  type: 'test'
+  ...
+# Subtest: tag registry: admin authorization, group sharing, assignment, rename, soft delete, restored saved preference and links
+ok 76 - tag registry: admin authorization, group sharing, assignment, rename, soft delete, restored saved preference and links
+  ---
+  duration_ms: 385.850158
+  type: 'test'
+  ...
+# Subtest: assistant streaming: actual backend resource IDs, dates, slots, local model protocol, and fallback
+ok 77 - assistant streaming: actual backend resource IDs, dates, slots, local model protocol, and fallback
+  ---
+  duration_ms: 32.809149
+  type: 'test'
+  ...
+# Subtest: NTS validation + status, encoded key, fail closed on error
+ok 78 - NTS validation + status, encoded key, fail closed on error
+  ---
+  duration_ms: 2.07716
+  type: 'test'
+  ...
+# Subtest: regional aliases and homonyms constrain search
+ok 79 - regional aliases and homonyms constrain search
+  ---
+  duration_ms: 36.251949
+  type: 'test'
+  ...
+# Subtest: one review per visit or completed transaction, immutable proof, exact aggregate, unique report
+ok 80 - one review per visit or completed transaction, immutable proof, exact aggregate, unique report
+  ---
+  duration_ms: 0.958508
+  type: 'test'
+  ...
+# Subtest: signup, publish without offers, assign, unlink, restore, update address, suspend, restore and preserve feedback
+ok 81 - signup, publish without offers, assign, unlink, restore, update address, suspend, restore and preserve feedback
+  ---
+  duration_ms: 543.795599
+  type: 'test'
+  ...
+# Subtest: sort all before slicing, stable ties, distinguish free and unknown
+ok 82 - sort all before slicing, stable ties, distinguish free and unknown
+  ---
+  duration_ms: 1.483652
+  type: 'test'
+  ...
+# Subtest: origin and manual choices supersede inferred filters
+ok 83 - origin and manual choices supersede inferred filters
+  ---
+  duration_ms: 16.79404
+  type: 'test'
+  ...
+# Subtest: booking methods and suggestions respect current listings
+ok 84 - booking methods and suggestions respect current listings
+  ---
+  duration_ms: 18.016012
+  type: 'test'
+  ...
+# Subtest: new partner hours supersede old hours while retaining moderation and unrelated edits
+ok 85 - new partner hours supersede old hours while retaining moderation and unrelated edits
+  ---
+  duration_ms: 0.630076
+  type: 'test'
+  ...
+# Subtest: overview uses Seoul local time, confirmed visits and no orders
+ok 86 - overview uses Seoul local time, confirmed visits and no orders
+  ---
+  duration_ms: 9.931923
+  type: 'test'
+  ...
+# Subtest: member links follow saved order, ignore hidden content and duplicates
+ok 87 - member links follow saved order, ignore hidden content and duplicates
+  ---
+  duration_ms: 0.170031
+  type: 'test'
+  ...
+# Subtest: switch languages for navigation, banner, summary and ratings
+ok 88 - switch languages for navigation, banner, summary and ratings
+  ---
+  duration_ms: 1.557831
+  type: 'test'
+  ...
+# Subtest: suggestions avoid false social proof, suspended items, self and duplicates
+ok 89 - suggestions avoid false social proof, suspended items, self and duplicates
+  ---
+  duration_ms: 3.189318
+  type: 'test'
+  ...
+# Subtest: region IDs, optional coordinates and server tag ranking
+ok 90 - region IDs, optional coordinates and server tag ranking
+  ---
+  duration_ms: 0.609587
+  type: 'test'
+  ...
+# Subtest: planning keeps the booked day, party, no duplicate or invented stops
+ok 91 - planning keeps the booked day, party, no duplicate or invented stops
+  ---
+  duration_ms: 6.187678
+  type: 'test'
+  ...
+# Subtest: merge into correct trip day without changing original plan
+ok 92 - merge into correct trip day without changing original plan
+  ---
+  duration_ms: 0.262782
+  type: 'test'
+  ...
+# Subtest: private bundles, email pending/verification, unique display tags, role and ownership boundaries, reviews and inquiries
+ok 93 - private bundles, email pending/verification, unique display tags, role and ownership boundaries, reviews and inquiries
+  ---
+  duration_ms: 956.20543
+  type: 'test'
+  ...
+# Subtest: Adding 11:00 retains nine blocked seats and protects occupied slots
+ok 94 - Adding 11:00 retains nine blocked seats and protects occupied slots
+  ---
+  duration_ms: 47.792193
+  type: 'test'
+  ...
+# Subtest: compound names outrank broad tags without bypassing manual constraints
+ok 95 - compound names outrank broad tags without bypassing manual constraints
+  ---
+  duration_ms: 47.01528
+  type: 'test'
+  ...
+# Subtest: all public titles lead compact natural-language queries across categories
+ok 96 - all public titles lead compact natural-language queries across categories
+  ---
+  duration_ms: 234.329113
+  type: 'test'
+  ...
+# Subtest: new titles and descriptions use generic tiers, ties keep existing rank
+ok 97 - new titles and descriptions use generic tiers, ties keep existing rank
+  ---
+  duration_ms: 1.047183
+  type: 'test'
+  ...
+# Subtest: category registry limits all five groups and subcategories without losing shared tags
+ok 98 - category registry limits all five groups and subcategories without losing shared tags
+  ---
+  duration_ms: 3.277096
+  type: 'test'
+  ...
+# Subtest: React sidebar, dropdown and reset share actual outgoing filters and picker scope
+ok 99 - React sidebar, dropdown and reset share actual outgoing filters and picker scope
+  ---
+  duration_ms: 104.658404
+  type: 'test'
+  ...
+# Subtest: v4.6 application shell renders search without a tracking map, map drawer and reservation filter with React
+ok 100 - v4.6 application shell renders search without a tracking map, map drawer and reservation filter with React
+  ---
+  duration_ms: 118.588433
+  type: 'test'
+  ...
+# Subtest: planner contains long days, leaves save and filters outside scroll, keeps map toggle accessible
+ok 101 - planner contains long days, leaves save and filters outside scroll, keeps map toggle accessible
+  ---
+  duration_ms: 19.467615
+  type: 'test'
+  ...
+# Port 40493 is in use. Trying the next port.
+# Subtest: startup detects occupied port and finds a free one, serves page and API
+ok 102 - startup detects occupied port and finds a free one, serves page and API
+  ---
+  duration_ms: 93.60354
+  type: 'test'
+  ...
+# Subtest: products sort by popularity, registration and price without changing the source list
+ok 103 - products sort by popularity, registration and price without changing the source list
+  ---
+  duration_ms: 22.378837
+  type: 'test'
+  ...
+# Subtest: the compact view is remembered for the next visit
+ok 104 - the compact view is remembered for the next visit
+  ---
+  duration_ms: 1.084657
+  type: 'test'
+  ...
+# Subtest: longer product names ask for smaller text and keep the full name
+ok 105 - longer product names ask for smaller text and keep the full name
+  ---
+  duration_ms: 0.422059
+  type: 'test'
+  ...
+# Subtest: store registration, review, seller profile, order and private notifications
+ok 106 - store registration, review, seller profile, order and private notifications
+  ---
+  duration_ms: 1539.24695
+  type: 'test'
+  ...
+# Subtest: schema, specification, order constraints and migration
+ok 107 - schema, specification, order constraints and migration
+  ---
+  duration_ms: 2.282472
+  type: 'test'
+  ...
+# Subtest: closed shop SQL permits owner moderation but blocks registration and publication
+ok 108 - closed shop SQL permits owner moderation but blocks registration and publication
+  ---
+  duration_ms: 1.36654
+  type: 'test'
+  ...
+# Subtest: store write limits reject the 16th request before body parsing on all three paths
+ok 109 - store write limits reject the 16th request before body parsing on all three paths
+  ---
+  duration_ms: 1.662829
+  type: 'test'
+  ...
+# Subtest: existing office tabs and both store desks render, edit and submit
+ok 110 - existing office tabs and both store desks render, edit and submit
+  ---
+  duration_ms: 95.182325
+  type: 'test'
+  ...
+# Subtest: store grid, filters, slider, seller link, recommendations and order confirmation
+ok 111 - store grid, filters, slider, seller link, recommendations and order confirmation
+  ---
+  duration_ms: 25.961393
+  type: 'test'
+  ...
+# Subtest: product hash decoding supports encoded IDs and malformed links
+ok 112 - product hash decoding supports encoded IDs and malformed links
+  ---
+  duration_ms: 0.609454
+  type: 'test'
+  ...
+# Subtest: entry refreshes only on id/revision, maps aliases, caps additional photos and blocks oversized submissions
+ok 113 - entry refreshes only on id/revision, maps aliases, caps additional photos and blocks oversized submissions
+  ---
+  duration_ms: 79.46825
+  type: 'test'
+  ...
+# Subtest: product form whitelists writable data and upload handles twenty images
+ok 114 - product form whitelists writable data and upload handles twenty images
+  ---
+  duration_ms: 6.465789
+  type: 'test'
+  ...
+# Subtest: place and store galleries show five tiles, open +15 and navigate through all twenty
+ok 115 - place and store galleries show five tiles, open +15 and navigate through all twenty
+  ---
+  duration_ms: 2.126671
+  type: 'test'
+  ...
+# Subtest: banner targets refer to actual categories and reject missing destinations
+ok 116 - banner targets refer to actual categories and reject missing destinations
+  ---
+  duration_ms: 2.060896
+  type: 'test'
+  ...
+# Subtest: swipe, short drag and cancellation suppress the following click only
+ok 117 - swipe, short drag and cancellation suppress the following click only
+  ---
+  duration_ms: 1.96288
+  type: 'test'
+  ...
+# Subtest: migration reads only map keys, respects an existing .env
+ok 118 - migration reads only map keys, respects an existing .env
+  ---
+  duration_ms: 4.937491
+  type: 'test'
+  ...
+# Subtest: SDK loader assigns the actual public script URL without exposing REST in status
+ok 119 - SDK loader assigns the actual public script URL without exposing REST in status
+  ---
+  duration_ms: 91.606668
+  type: 'test'
+  ...
+# Subtest: mode changes request new geometry and discard slow earlier results
+ok 120 - mode changes request new geometry and discard slow earlier results
+  ---
+  duration_ms: 22.017611
+  type: 'test'
+  ...
+# Subtest: temple stays use accommodation fallback without changing temples or explicit classification
+ok 121 - temple stays use accommodation fallback without changing temples or explicit classification
+  ---
+  duration_ms: 1.074776
+  type: 'test'
+  ...
+# Subtest: pressing controls skips reorder, moving a card previews then commits, cancellation restores
+ok 122 - pressing controls skips reorder, moving a card previews then commits, cancellation restores
+  ---
+  duration_ms: 1.294167
+  type: 'test'
+  ...
+# Subtest: named plan save, immediate restore, delete cancellation and confirmed deletion
+ok 123 - named plan save, immediate restore, delete cancellation and confirmed deletion
+  ---
+  duration_ms: 2.663918
+  type: 'test'
+  ...
+# Subtest: planner gate, home refresh, discovery previews share a single history entry
+ok 124 - planner gate, home refresh, discovery previews share a single history entry
+  ---
+  duration_ms: 23.275538
+  type: 'test'
+  ...
+# Subtest: all visible submenus render local outline icons and retain the pagoda
+ok 125 - all visible submenus render local outline icons and retain the pagoda
+  ---
+  duration_ms: 7.142924
+  type: 'test'
+  ...
+# Subtest: hidden accommodation stays in the parent category and editing options
+ok 126 - hidden accommodation stays in the parent category and editing options
+  ---
+  duration_ms: 0.374333
+  type: 'test'
+  ...
+# Subtest: normal login replaces account URL with home and preserves interrupted routes
+ok 127 - normal login replaces account URL with home and preserves interrupted routes
+  ---
+  duration_ms: 21.471049
+  type: 'test'
+  ...
+# Subtest: desktop rail inherits the original stacked 120px menu with 1rem labels and 22px icons
+ok 128 - desktop rail inherits the original stacked 120px menu with 1rem labels and 22px icons
+  ---
+  duration_ms: 0.746039
+  type: 'test'
+  ...
+# Subtest: English and Japanese supported aliases resolve to common Korean tags
+ok 129 - English and Japanese supported aliases resolve to common Korean tags
+  ---
+  duration_ms: 24.005506
+  type: 'test'
+  ...
+# Subtest: guest, partner rights, capacity, holds, immediate confirmation, refunds and schedule validation
+ok 130 - guest, partner rights, capacity, holds, immediate confirmation, refunds and schedule validation
+  ---
+  duration_ms: 591.321019
+  type: 'test'
+  ...
+# (node:2391) ExperimentalWarning: The MockTimers API is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: direct interests change ranking, hard filters and hidden IDs survive
+ok 131 - direct interests change ranking, hard filters and hidden IDs survive
+  ---
+  duration_ms: 56.499105
+  type: 'test'
+  ...
+# Subtest: activity only affects opted-in results; cancelled stays out of behavior
+ok 132 - activity only affects opted-in results; cancelled stays out of behavior
+  ---
+  duration_ms: 52.874755
+  type: 'test'
+  ...
+# Subtest: Seoul boundary, previous day review, no-show correction and cancellation guard
+ok 133 - Seoul boundary, previous day review, no-show correction and cancellation guard
+  ---
+  duration_ms: 10.636097
+  type: 'test'
+  ...
+# Subtest: localized feed and profile controls
+ok 134 - localized feed and profile controls
+  ---
+  duration_ms: 0.744255
+  type: 'test'
+  ...
+# EVIDENCE pottery {"hero":{"id":"demo-g2","tag":"도자기"},"rows":[["회원님을 위한 추천",["demo-g2"]]],"scores":[["demo-g2","0.5439","0.2719"],["BR0062","0.0000","0.0000"],["BR0056","0.0000","0.0000"]]}
+# EVIDENCE relation {"hero":{"id":"demo-g2","tag":"도자기"},"rows":[["회원님을 위한 추천",["demo-g2"]],["새로운 취향 발견",["demo-t1","demo-g6","demo-s1"]]],"scores":[["demo-g2","0.5439","0.2719"],["BR0062","0.0000","0.0000"],["BR0056","0.0000","0.0000"]]}
+# EVIDENCE view-pottery {"hero":{"id":"demo-g2","tag":"도자기"},"rows":[["회원님을 위한 추천",["demo-g2","demo-s1","demo-t1"]],["최근 관심사와 비슷한 곳",["demo-j2"]]],"scores":[["demo-g2","1.0000","0.3000"],["demo-j2","0.4866","0.1460"],["demo-s1","0.2368","0.0710"]]}
+# EVIDENCE view-stay {"hero":{"id":"demo-g1","tag":"한옥"},"rows":[["회원님을 위한 추천",["demo-g1","demo-s3","demo-g3"]],["최근 관심사와 비슷한 곳",["demo-j1"]]],"plan":["demo-s3","demo-s2"],"scores":[["demo-g1","1.0000","0.3000"],["demo-j1","0.3973","0.1192"],["demo-s3","0.1763","0.0529"]]}
+# EVIDENCE cold {"hero":null,"rows":[["지금 둘러볼 곳",["BR0062","BR0056","demo-g3"]]],"scores":[["BR0062","0.0000","0.0000"],["BR0056","0.0000","0.0000"],["demo-g3","0.0000","0.0000"]]}
+# EVIDENCE confirmed {"hero":{"id":"demo-g2","tag":"도자기"},"rows":[["회원님을 위한 추천",["demo-g2","demo-j2","demo-s1"]],["아직 경험하지 않은 전통문화",["demo-t1"]]],"scores":[["demo-g2","1.0000","0.3000"],["demo-j2","0.4866","0.1460"],["demo-s1","0.2368","0.0710"]]}
+# EVIDENCE cancelled {"hero":null,"rows":[["지금 둘러볼 곳",["BR0062","BR0056","demo-g3"]]],"scores":[["BR0062","0.0000","0.0000"],["BR0056","0.0000","0.0000"],["demo-g3","0.0000","0.0000"]]}
+# EVIDENCE draft {"hero":{"id":"demo-g2","tag":"도자기"},"rows":[["회원님을 위한 추천",["demo-g2","demo-g4","demo-j1"]],["아직 경험하지 않은 전통문화",["demo-g3","demo-s2"]]],"plan":["demo-g2","demo-g4","demo-g3"],"scores":[["demo-g2","0.3346","0.1673"],["demo-g4","0.3223","0.1612"],["demo-j1","0.2057","0.1028"]]}
+# (node:2404) ExperimentalWarning: The MockTimers API is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: normalized vectors and distinct missing data
+ok 135 - normalized vectors and distinct missing data
+  ---
+  duration_ms: 2.82163
+  type: 'test'
+  ...
+# Subtest: related links, disabled tags, duplicate views, cold start and scarcity
+ok 136 - related links, disabled tags, duplicate views, cold start and scarcity
+  ---
+  duration_ms: 191.465802
+  type: 'test'
+  ...
+# EVIDENCE member-A {"hero":{"id":"demo-j1","tag":"한옥"},"rows":[["회원님을 위한 추천",["demo-j1","demo-g1","demo-g3"]],["아직 경험하지 않은 전통문화",["demo-s2"]]],"scores":[["demo-j1","0.4174","0.2087"],["demo-g3","0.4068","0.2034"],["demo-s2","0.4048","0.2024"]]}
+# EVIDENCE member-B {"hero":{"id":"demo-g2","tag":"도자기"},"rows":[["회원님을 위한 추천",["local-bdf62e7a-20d2-4ed1-b998-b45a75ee8312","demo-g2"]]],"plan":["local-bdf62e7a-20d2-4ed1-b998-b45a75ee8312","demo-g2"],"scores":[["local-bdf62e7a-20d2-4ed1-b998-b45a75ee8312","0.6342","0.3171"],["demo-g2","0.5100","0.2550"],["BR0062","0.0000","0.0000"]]}
+# EVIDENCE favorite {"hero":{"id":"demo-g1","tag":"한옥"},"rows":[["회원님을 위한 추천",["demo-g1","demo-s3","demo-g3"]],["최근 관심사와 비슷한 곳",["demo-j1"]]],"plan":["demo-s3","demo-s2"],"scores":[["demo-g1","1.0000","0.3000"],["demo-j1","0.3976","0.1193"],["demo-s3","0.1765","0.0529"]]}
+# EVIDENCE booked {"hero":{"id":"demo-g2","tag":"도자기"},"rows":[["회원님을 위한 추천",["local-bdf62e7a-20d2-4ed1-b998-b45a75ee8312","demo-g2","demo-t1"]],["아직 경험하지 않은 전통문화",["demo-s1"]]],"plan":["local-bdf62e7a-20d2-4ed1-b998-b45a75ee8312","demo-g2"],"scores":[["local-bdf62e7a-20d2-4ed1-b998-b45a75ee8312","1.0000","0.3000"],["demo-g2","0.3747","0.1124"],["demo-j2","0.0484","0.0145"]]}
+# Subtest: isolated identities, settings, real HTTP events, eligibility, history and booking clock
+ok 137 - isolated identities, settings, real HTTP events, eligibility, history and booking clock
+  ---
+  duration_ms: 969.725059
+  type: 'test'
+  ...
+# Subtest: region survives conflicting history, hidden feedback and cancellations
+ok 138 - region survives conflicting history, hidden feedback and cancellations
+  ---
+  duration_ms: 41.66982
+  type: 'test'
+  ...
+# Subtest: province filters group districts without inventing a province for ambiguous addresses
+ok 139 - province filters group districts without inventing a province for ambiguous addresses
+  ---
+  duration_ms: 1.442515
+  type: 'test'
+  ...
+# Subtest: member header preserves last unread count on request failure, opens inbox directly, never marks read
+ok 140 - member header preserves last unread count on request failure, opens inbox directly, never marks read
+  ---
+  duration_ms: 12.238638
+  type: 'test'
+  ...
+# Subtest: moderation list renders one thumbnail per listing; detail keeps all photos, data and existing approval action
+ok 141 - moderation list renders one thumbnail per listing; detail keeps all photos, data and existing approval action
+  ---
+  duration_ms: 18.917921
+  type: 'test'
+  ...
+# Subtest: member alerts contain no inquiry form; inquiry screen has no Events; reply click marks read and routes to ticket
+ok 142 - member alerts contain no inquiry form; inquiry screen has no Events; reply click marks read and routes to ticket
+  ---
+  duration_ms: 6.272712
+  type: 'test'
+  ...
+# Subtest: new admin module is served only to an authorized admin
+ok 143 - new admin module is served only to an authorized admin
+  ---
+  duration_ms: 166.893774
+  type: 'test'
+  ...
+# Subtest: reserved names and aliases: conflict rejects atomically, existing search stays intact
+ok 144 - reserved names and aliases: conflict rejects atomically, existing search stays intact
+  ---
+  duration_ms: 824.160942
+  type: 'test'
+  ...
+# Subtest: disabled tags survive resave and stale revisions reject without draft mutation
+ok 145 - disabled tags survive resave and stale revisions reject without draft mutation
+  ---
+  duration_ms: 224.378314
+  type: 'test'
+  ...
+# Subtest: admin media: scoped hide across duplicate uses, restore, representative, stale and unauthorized requests
+ok 146 - admin media: scoped hide across duplicate uses, restore, representative, stale and unauthorized requests
+  ---
+  duration_ms: 453.189935
+  type: 'test'
+  ...
+# Subtest: reference and gallery fallback images cannot reappear in public projection or AI card
+ok 147 - reference and gallery fallback images cannot reappear in public projection or AI card
+  ---
+  duration_ms: 188.044051
+  type: 'test'
+  ...
+# Subtest: descriptive details edit is isolated, validated, and keeps unrelated partner updates
+ok 148 - descriptive details edit is isolated, validated, and keeps unrelated partner updates
+  ---
+  duration_ms: 216.430886
+  type: 'test'
+  ...
+# Subtest: React admin quality UI uses scoped panes, media requests and preview; hidden craft fallback stays hidden
+ok 149 - React admin quality UI uses scoped panes, media requests and preview; hidden craft fallback stays hidden
+  ---
+  duration_ms: 63.074535
+  type: 'test'
+  ...
+# Subtest: partner entry editor retains unavailable selections and sends current revision after disable/restore
+ok 150 - partner entry editor retains unavailable selections and sends current revision after disable/restore
+  ---
+  duration_ms: 8.956054
+  type: 'test'
+  ...
+# Subtest: WGS84 validation and 1000 seeded independent distance/area comparisons
+ok 151 - WGS84 validation and 1000 seeded independent distance/area comparisons
+  ---
+  duration_ms: 8.836436
+  type: 'test'
+  ...
+# Subtest: nearby filters missing, suspended, inactive, closed; stable ordering
+ok 152 - nearby filters missing, suspended, inactive, closed; stable ordering
+  ---
+  duration_ms: 0.877666
+  type: 'test'
+  ...
+# Subtest: legacy planner migration and flexible length preserve every stop, not GPS
+ok 153 - legacy planner migration and flexible length preserve every stop, not GPS
+  ---
+  duration_ms: 0.857776
+  type: 'test'
+  ...
+# Subtest: REST key missing and bad coordinates fail; address and all 4 modes use expected provider parameters
+ok 154 - REST key missing and bad coordinates fail; address and all 4 modes use expected provider parameters
+  ---
+  duration_ms: 18.277381
+  type: 'test'
+  ...
+# Subtest: provider failures return explicitly labeled estimates
+ok 155 - provider failures return explicitly labeled estimates
+  ---
+  duration_ms: 2.982665
+  type: 'test'
+  ...
+# Subtest: GPS opt in, denied, cleared and stale callbacks; actual planner React tree
+ok 156 - GPS opt in, denied, cleared and stale callbacks; actual planner React tree
+  ---
+  duration_ms: 47.749058
+  type: 'test'
+  ...
+# Subtest: real HTTP location endpoints, status confidentiality, approved listing coordinates and AI radius
+ok 157 - real HTTP location endpoints, status confidentiality, approved listing coordinates and AI radius
+  ---
+  duration_ms: 198.211143
+  type: 'test'
+  ...
+# Subtest: Kakao SDK adapter: marker selection, viewport search, routes and cleanup (SDK mock)
+ok 158 - Kakao SDK adapter: marker selection, viewport search, routes and cleanup (SDK mock)
+  ---
+  duration_ms: 1.188741
+  type: 'test'
+  ...
+# Subtest: missing credentials and offline routes are safe for all modes
+ok 159 - missing credentials and offline routes are safe for all modes
+  ---
+  duration_ms: 2.230634
+  type: 'test'
+  ...
+# Subtest: OSRM profiles and transit share the same leg contract
+ok 160 - OSRM profiles and transit share the same leg contract
+  ---
+  duration_ms: 18.189184
+  type: 'test'
+  ...
+# Subtest: anchor and chronological lock take precedence
+ok 161 - anchor and chronological lock take precedence
+  ---
+  duration_ms: 12.189838
+  type: 'test'
+  ...
+# Subtest: slot lock precedes write, rollback clears actor before release
+ok 162 - slot lock precedes write, rollback clears actor before release
+  ---
+  duration_ms: 0.926856
+  type: 'test'
+  ...
+# Subtest: schema constraints, dual visits and independent behavior events
+ok 163 - schema constraints, dual visits and independent behavior events
+  ---
+  duration_ms: 0.53604
+  type: 'test'
+  ...
+# Subtest: HTTP status, SSE, bad host and hallucination fallback
+ok 164 - HTTP status, SSE, bad host and hallucination fallback
+  ---
+  duration_ms: 108.34554
+  type: 'test'
+  ...
+# Subtest: admin price changes record actor, prior and new value only on change
+ok 165 - admin price changes record actor, prior and new value only on change
+  ---
+  duration_ms: 1.468127
+  type: 'test'
+  ...
+# Subtest: static checks and locale key equality
+ok 166 - static checks and locale key equality
+  ---
+  duration_ms: 2.525115
+  type: 'test'
+  ...
+# Subtest: OCTOMO exact wire contract, international forms, clamps and failure isolation
+ok 167 - OCTOMO exact wire contract, international forms, clamps and failure isolation
+  ---
+  duration_ms: 5.692399
+  type: 'test'
+  ...
+# Subtest: HTTP registration proofs are single use and rechecked at commit, even for cross-role races
+ok 168 - HTTP registration proofs are single use and rechecked at commit, even for cross-role races
+  ---
+  duration_ms: 556.772148
+  type: 'test'
+  ...
+# Subtest: review gate for edits, verified priority, photo priority and honest summary
+ok 169 - review gate for edits, verified priority, photo priority and honest summary
+  ---
+  duration_ms: 1.628785
+  type: 'test'
+  ...
+# Subtest: travel legs, fallback, confirmed times, midnight, missing coordinates and duration overrides
+ok 170 - travel legs, fallback, confirmed times, midnight, missing coordinates and duration overrides
+  ---
+  duration_ms: 2.907543
+  type: 'test'
+  ...
+# Subtest: multi-day anchors and category diversity never allow a second stay
+ok 171 - multi-day anchors and category diversity never allow a second stay
+  ---
+  duration_ms: 5.631354
+  type: 'test'
+  ...
+# Subtest: React guest and member settings return only after successful save, nearby taste and multiple provinces
+ok 172 - React guest and member settings return only after successful save, nearby taste and multiple provinces
+  ---
+  duration_ms: 34.098887
+  type: 'test'
+  ...
+# Subtest: React signup and review gates, detail order and feedback snippet
+ok 173 - React signup and review gates, detail order and feedback snippet
+  ---
+  duration_ms: 7.669947
+  type: 'test'
+  ...
+# Subtest: React console banner editor filters published products, partner preview and review metrics
+ok 174 - React console banner editor filters published products, partner preview and review metrics
+  ---
+  duration_ms: 6.832475
+  type: 'test'
+  ...
+# Subtest: review metrics count published reviews only and distinguish phone from transaction
+ok 175 - review metrics count published reviews only and distinguish phone from transaction
+  ---
+  duration_ms: 0.653888
+  type: 'test'
+  ...
+# Subtest: planner changes reflow editable stops while confirmed times remain ordered and locked
+ok 176 - planner changes reflow editable stops while confirmed times remain ordered and locked
+  ---
+  duration_ms: 4.994414
+  type: 'test'
+  ...
+# Subtest: regional exclusions remove unnamed locations before region selection and ranking
+ok 177 - regional exclusions remove unnamed locations before region selection and ranking
+  ---
+  duration_ms: 36.936817
+  type: 'test'
+  ...
+# Subtest: null vectors, replaceable aliases, inactive assignments and MySQL mode restart
+ok 178 - null vectors, replaceable aliases, inactive assignments and MySQL mode restart
+  ---
+  duration_ms: 59.821929
+  type: 'test'
+  ...
+# Subtest: calendar dates, omitted suspension, SQL operation mapping, missing row and local edits
+ok 179 - calendar dates, omitted suspension, SQL operation mapping, missing row and local edits
+  ---
+  duration_ms: 2.101658
+  type: 'test'
+  ...
+# Subtest: default 5 photos, listing 20, reject 21
+ok 180 - default 5 photos, listing 20, reject 21
+  ---
+  duration_ms: 3.194069
+  type: 'test'
+  ...
+# Subtest: missing SQL buyer stops transaction before item lookup
+ok 181 - missing SQL buyer stops transaction before item lookup
+  ---
+  duration_ms: 0.825548
+  type: 'test'
+  ...
+# Subtest: zero price listing import stays pending
+ok 182 - zero price listing import stays pending
+  ---
+  duration_ms: 0.746778
+  type: 'test'
+  ...
+# Subtest: legacy re-login invalidates all prior sessions when DB credentials, role or status change
+ok 183 - legacy re-login invalidates all prior sessions when DB credentials, role or status change
+  ---
+  duration_ms: 695.112424
+  type: 'test'
+  ...
+# Subtest: administrators can retrieve suspended or temporarily closed SQL content for restoration
+ok 184 - administrators can retrieve suspended or temporarily closed SQL content for restoration
+  ---
+  duration_ms: 0.739801
+  type: 'test'
+  ...
+# Subtest: new schema matches every table and column in spec
+ok 185 - new schema matches every table and column in spec
+  ---
+  duration_ms: 5.151831
+  type: 'test'
+  ...
+# Subtest: SMS payload and quiet zone
+ok 186 - SMS payload and quiet zone
+  ---
+  duration_ms: 14.583777
+  type: 'test'
+  ...
+# Subtest: localized source and generated dictionaries
+ok 187 - localized source and generated dictionaries
+  ---
+  duration_ms: 10.606572
+  type: 'test'
+  ...
+# Subtest: invalid FastAPI rankings preserve local candidates
+ok 188 - invalid FastAPI rankings preserve local candidates
+  ---
+  duration_ms: 2.328261
+  type: 'test'
+  ...
+# Subtest: empty memory mode excludes preview items and tags
+ok 189 - empty memory mode excludes preview items and tags
+  ---
+  duration_ms: 15.768513
+  type: 'test'
+  ...
+# member login, private pages & API permissions OK
+# partner login, private pages & API permissions OK
+# admin login, private pages & API permissions OK
+# root login, private pages & API permissions OK
+# member login, private pages & API permissions OK
+# partner login, private pages & API permissions OK
+# admin login, private pages & API permissions OK
+# root login, private pages & API permissions OK
+# member login, private pages & API permissions OK
+# partner login, private pages & API permissions OK
+# admin login, private pages & API permissions OK
+# root login, private pages & API permissions OK
+# 4 test logins rejected, no seed
+# 4 test logins rejected, no seed
+# Subtest: local roles LOCAL
+ok 190 - local roles LOCAL
+  ---
+  duration_ms: 501.348738
+  type: 'test'
+  ...
+# Subtest: local roles EMPTY
+ok 191 - local roles EMPTY
+  ---
+  duration_ms: 470.303329
+  type: 'test'
+  ...
+# Subtest: local roles DEMO
+ok 192 - local roles DEMO
+  ---
+  duration_ms: 474.157138
+  type: 'test'
+  ...
+# Subtest: local roles production
+ok 193 - local roles production
+  ---
+  duration_ms: 43.753148
+  type: 'test'
+  ...
+# Subtest: local roles dist
+ok 194 - local roles dist
+  ---
+  duration_ms: 40.19641
+  type: 'test'
+  ...
+# Subtest: server expires a challenge even while OCTOMO is responding
+ok 195 - server expires a challenge even while OCTOMO is responding
+  ---
+  duration_ms: 9.226598
+  type: 'test'
+  ...
+# [
+#   { success: true, status: 200, elapsedMs: 23, result: 'ok' },
+#   { success: false, status: 503, elapsedMs: 4, result: 'http-error' },
+#   { success: false, status: null, elapsedMs: 51, result: 'timeout' }
+# ]
+# Subtest: rerank HTTP, contract, failure and timeout preserve order, development logs only
+ok 196 - rerank HTTP, contract, failure and timeout preserve order, development logs only
+  ---
+  duration_ms: 92.150588
+  type: 'test'
+  ...
+# Subtest: image references are ordered, deduplicated, scoped and excluded from public projection
+ok 197 - image references are ordered, deduplicated, scoped and excluded from public projection
+  ---
+  duration_ms: 1.649366
+  type: 'test'
+  ...
+# Subtest: SQL aggregation uses existing content_image and excludes reference-only images from public rows
+ok 198 - SQL aggregation uses existing content_image and excludes reference-only images from public rows
+  ---
+  duration_ms: 0.982979
+  type: 'test'
+  ...
+1..198
+# tests 198
+# suites 0
+# pass 198
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 7529.701035

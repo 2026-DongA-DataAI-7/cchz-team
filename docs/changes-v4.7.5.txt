@@ -1,0 +1,52 @@
+v4.7.5  |  인앱 스토어와 중개 주문
+  • 승인된 상품을 판매자별로 조회하고 분류, 키워드, 가격, 인기도로 탐색한다.
+  • 상품 상세에서 사진, 사업장 후기, 소개, 지도, 구성, 정책, 문의, 연관 상품을 확인한다.
+  • 주문 요청 시 재고를 확보하고 판매자에게 인앱 알림을 생성한다. 수신 설정을 존중하고 중복 요청을 차단한다.
+  • 사업자는 상품과 주문 요청, 문의를 관리한다. 관리자는 노출을 검수하고 주문과 알림 상태를 확인한다.
+  • content_item.extra_detail과 store_order를 추가하고 두 알림 제약에 order를 허용했다. 총 40개 테이블, 312개 컬럼이다.
+
+검증 범위
+  • Node.js 24.24.0, 메모리 모드. node --test 102건 통과. 검색 평가 30건 중 30건 Top 5 일치, MRR@5 1.0, P@5 0.216. 합성 평가셋 기준이다.
+  • tests/store475.test.js에서 역할별 HTTP 로그인, 상품 등록과 공개 승인, 판매자 소개와 목록, 수량·가격·권한, 주문 중복, 알림 읽음 및 수신 거부, 거절과 재고 복구, 문의와 답변, 삭제, 스키마·명세 대조를 검증한다.
+  • tests/storeUI475.test.js와 tests/search471.test.js에서 React 컴포넌트의 메뉴 전환, 상품 등록과 승인 버튼, 정렬과 검색, 갤러리, 소개 이동, 관련 상품, 주문 확인을 검사한다.
+  • 홈, 발견, 여행 탐색, 스토어, 지도 탐색, 일정 짜기와 양쪽 콘솔의 메뉴 전환을 검사했다. 기존 사업자 고객 분석·정부지원사업, 관리자 정부지원사업·AI 시스템은 준비 중 화면을 유지한다.
+  • 실브라우저 화면, MySQL 서버 실행, 실제 지도 SDK는 미검증이다. 결제·배송 기능은 없다. 메모리 보관 범위와 시연 절차는 README.md를 참조한다.
+
+v4.7.4 배포본 대비 변경 파일 37개
+수정  README.md
+수정  apps/admin/main.js
+수정  apps/api/src/infrastructure/db.js
+수정  apps/api/src/modules/content/index.js
+수정  apps/api/src/modules/identity/index.js
+수정  apps/api/src/modules/notifications/events.js
+추가  apps/api/src/modules/order/catalog.js
+수정  apps/api/src/modules/order/index.js
+추가  apps/api/src/modules/order/mysql.js
+수정  apps/api/src/modules/partners/listings.js
+수정  apps/api/src/routes.js
+수정  apps/api/src/server.js
+수정  apps/partner/main.js
+수정  apps/web/index.html
+수정  apps/web/src/app/main.js
+수정  apps/web/src/features/events.js
+수정  apps/web/src/features/products.js
+추가  apps/web/src/features/shopDesk.js
+추가  apps/web/src/features/store.js
+수정  apps/web/src/locales/en.js
+수정  apps/web/src/locales/en.json
+수정  apps/web/src/locales/ja.js
+수정  apps/web/src/locales/ja.json
+수정  apps/web/src/locales/ko.js
+수정  apps/web/src/locales/ko.json
+수정  apps/web/src/shared/locale.js
+추가  apps/web/src/shared/store.css
+수정  apps/web/src/shared/v46.css
+추가  database/migrate_v4.7.4_to_v4.7.5.sql
+추가  database/nadeuri_v4.7.5_schema.sql
+추가  database/nadeuri_v4.7.5_table_spec.md
+추가  docs/changes-v4.7.5.txt
+추가  docs/nadeuri-history-v4.7.5.txt
+수정  package.json
+수정  tests/search471.test.js
+추가  tests/store475.test.js
+추가  tests/storeUI475.test.js
