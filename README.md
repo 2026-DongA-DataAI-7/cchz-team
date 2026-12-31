@@ -1,62 +1,135 @@
-# 나들이 v5.0.42
-- START_SERVER.bat: MySQL에 연결한 서버. 처음에는 [MySQL 서버 켜기](docs/mysql-setup.md)를 순서대로 따른다.
-- START_LOCAL.bat: 가상 시연 장소 15건과 로컬 사진·배너
-- START_LOCAL.bat empty: 빈 장소 목록 (명령 창에서 실행)
-- START_LOCAL.bat tags: 시연 장소에 가상의 30일 태그 집계를 더해 인기순을 바로 확인 (명령 창에서 실행)
-- V21 원본, 실데이터 카탈로그, 실데이터 이미지 URL 및 DB 적재 행은 제거됨. 원래 정식 릴리스에는 변경 없음.
-- 기존 회귀 테스트용 fixture 73건(이전 실제 양조장 58건 포함)은 테스트 전용이며 실행 데이터와 분리됨.
-- START_LOCAL.bat는 DB에 연결하지 않는다. MySQL 서버는 회원, 가게, 예약, 일정을 모두 DB에 저장한다.
-- 권한별 로컬 계정: docs/local-accounts.md
-- 검증: npm test / npm run eval:search / npm run eval:ui-demo / npm run db:empty / npm run build / npm run lint(처음 한 번 eslint를 내려받음)
-- npm run eval:real은 정식 V21 검증이므로 이 판에서는 실행 불가(기존 검증 코드는 보존).
-- 배포 ZIP에는 중복 생성물 dist/를 넣지 않는다. START_LOCAL.bat는 소스에서 바로 실행된다. npm start는 자동으로 npm run build를 수행한다.
-- 최근 변경: [일정 카드는 이름만 링크로](docs/changes-v5.0.42.md), [물어본 공예인 곳만 보여 주기](docs/changes-v5.0.41.md), [배율 125% 화면에서도 일정 계획 위쪽을 한 줄로](docs/changes-v5.0.40.md), [지도와 단추를 같은 묶음으로](docs/changes-v5.0.39.md), [이어 물어도 앞 질문에 맞는 곳만](docs/changes-v5.0.38.md), [앞 질문에 이어 묻기](docs/changes-v5.0.37.md), [상담 안내는 직접 말한 때만](docs/changes-v5.0.36.md), [17곳 지도와 다가가는 화면](docs/changes-v5.0.35.md), [일정 계획 위쪽을 한 줄로](docs/changes-v5.0.34.md), [안 쓰는 코드와 겹치는 코드 정리](docs/changes-v5.0.33.md), [분명한 결심을 말하면 상담 안내 보이기](docs/changes-v5.0.32.md), [일정 초안 검수에서 나온 다섯 건](docs/changes-v5.0.31.md), [일정 계획을 화면 가득 채우기](docs/changes-v5.0.30.md), [지역 고르기를 한 화면에](docs/changes-v5.0.28.md), [지역 밖 식당에 지역 적기](docs/changes-v5.0.27.md), [입체 지도에서 하나씩 골라 탐색하기](docs/changes-v5.0.26.md), [식당을 못 넣은 까닭 나누기](docs/changes-v5.0.25.md), [검색이 실패했을 때의 안내와 다시 시도](docs/changes-v5.0.24.md), [초안에서 아직 못 하는 고치기 알려 주기](docs/changes-v5.0.23.md), [가까운 옆 지역 식당 쓰기](docs/changes-v5.0.22.md), [회원가입 뒤에도 도우미 일정 이어 담기](docs/changes-v5.0.21.md), [초안의 식사 시간 안내와 되묻기 뒤의 답 읽기](docs/changes-v5.0.20.md), [프로필 메뉴를 가리지 않는 단추](docs/changes-v5.0.19.md), [새 휘장 그림과 오목한 사진](docs/changes-v5.0.18.md), [도우미 초안의 시각과 사진](docs/changes-v5.0.17.md), [로그인한 뒤 도우미 일정 이어 담기](docs/changes-v5.0.16.md), [상단 프로필의 휘장과 칭호](docs/changes-v5.0.15.md), [도우미 일정을 말로 고치기](docs/changes-v5.0.14.md), [위기 판단, 숙소 찾기, AI 점검 명령](docs/changes-v5.0.13.md), [여행 탐색과 장소 카드 속도](docs/changes-v5.0.12.md), [날짜와 붙여 쓴 지역 읽기](docs/changes-v5.0.11.md), [하루 6곳과 도우미 일정 되묻기](docs/changes-v5.0.10.md), [라니가 AI의 문장으로 답하기](docs/changes-v5.0.9.md), [여행 지역, 동선 정리, 지도 크게 보기](docs/changes-v5.0.8.md), [라니의 말풍선](docs/changes-v5.0.7.md), [일정과 지도 다섯 가지](docs/changes-v5.0.6.md), [전통놀이 질문도 AI 검색](docs/changes-v5.0.5.md), [나들이 지도의 번쩍임](docs/changes-v5.0.4.md), [AI 검색 연결](docs/changes-v5.0.3.md), [휘장과 칭호 고르기](docs/changes-v5.0.2.md), [여행 도우미 접기](docs/changes-v5.0.1.md), [MySQL에 저장하는 서버](docs/changes-v5.0.0.md), [일정 계획의 방문 시각과 순서](docs/changes-v4.9.17.md), [리뷰 5점 만점](docs/changes-v4.9.16.md), [액티비티 메뉴와 태그 한 줄](docs/changes-v4.9.15.md), [나들이 지도](docs/changes-v4.9.14.md), [홈의 내 주변 찾기](docs/changes-v4.9.13.md), [여행 도우미 라니](docs/changes-v4.9.12.md), [안내창, 스위치, 매칭도, 태그 인기순, 닉네임 제한](docs/changes-v4.9.11.md), [계정 혼입과 동의 철회 오류 수정](docs/changes-v4.9.10.md), [늦은 응답과 조건 변경 오류 수정, 구조 정리](docs/changes-v4.9.9.md), [탈퇴 뒤 일정 재생성과 경로 조회 오류 수정](docs/changes-v4.9.8.md), [지도 탐색과 일정 계획 오류 수정](docs/changes-v4.9.7.md), [태그 저장과 동의 분리](docs/changes-v4.9.6.md), [주간 행동 통계와 철회 시 삭제](docs/changes-v4.9.5.md), [관리자용 장소별 행동 통계](docs/changes-v4.9.4.md), [동의와 탈퇴 처리 보완](docs/changes-v4.9.3.md), [서버 부하와 개인화 동의](docs/changes-v4.9.2.md), [추천 갱신과 기록 처리](docs/changes-v4.9.1.md), [발견 탭 속도와 추천 정리](docs/changes-v4.9.0.md), [검증 도구와 이전 SQL 복원](docs/changes-v4.8.9.md), [파일 정리](docs/changes-v4.8.8.md), [일정 계산과 사진 없는 화면](docs/changes-v4.8.7.md), [전체 업데이트 이력](docs/nadeuri-history-v5.0.41.txt)
-- DB: database/의 v5.0.0 SQL과 명세서를 쓴다. 기존 v4.9.15 DB에는 백업 후 migrations/migrate_v4.9.15_to_v5.0.0.sql을 한 번 적용한다.
-- 아래는 정식판의 기존 참고 설명이며 이 판 실행에는 위 내용 우선.
+# 나들이
 
-# 나들이 시연판 안내
+전통문화 여행지를 찾고 일정까지 짜는 웹 서비스입니다. 한옥, 공방, 양조장, 사찰, 향토음식 같은 곳을 지역과 관심사로 찾고, 고른 곳을 하루 일정으로 이어 줍니다.
 
-실데이터의 원본 사진 URL을 로컬 장소 카드와 상세 갤러리에 연결했다. 사진 파일을 프로젝트에 저장하지 않는다. 상세 경로와 공개 정책은 docs/changes-v4.8.6.md를 참고한다.
+**추천해조** · [주요 기능](#주요-기능) · [시연판 실행](#바로-실행하기) · [팀원 역할과 개발 기록](#추천해조의-나들이-개발-기록)
 
-회원가입 화면의 문자 인증과 로컬 테스트 계정을 수정했다. 실행과 계정은 [로컬 안내](docs/local-accounts.md), 검증 범위는 [변경 보고서](docs/changes-v4.8.5.md)를 참고한다. 신규 DB용 SQL과 명세는 v5.0.0을 쓴다.
-Node.js 22.13 이상을 설치하고 ZIP 전체를 새 폴더에 푼다. 기존 프로젝트의 .env를 통째로 복사하지 않는다. START_LOCAL.bat에는 npm install이나 Python, MySQL이 필요 없다.
+현재 버전 v5.0.42 · 로컬 시연용이며 인터넷에 배포하지 않았습니다.
 
-## Windows에서 시작하기
-
-|실행 파일|시작 상태|
+|홈|여행 도우미 라니|
 |---|---|
-|START_LOCAL.bat|시연 장소 15건만 로드|
-|START_LOCAL.bat empty|메모리의 장소와 기본 태그 0건으로 시작|
+|![홈 화면](docs/images/home.jpg)|![여행 도우미 화면](docs/images/assistant.jpg)|
+|**일정 계획 · 로그인 전**|**나들이 지도**|
+|![일정 계획 화면](docs/images/planner.jpg)|![나들이 지도 화면](docs/images/nadeuri-map.jpg)|
 
-두 모드 모두 DB를 지우거나 연결하지 않는다. 새 폴더에서 빈 상태를 시험하면 이전 브라우저 저장값과 로컬 관리자 편집 파일의 영향을 줄일 수 있다. 브라우저 상태는 시크릿 창으로 분리한다. 메모리의 가입 및 활동 데이터는 서버를 끄면 사라진다.  두 방식 모두 테스트 계정 4개를 제공한다.
+화면 속 장소는 시연용 가상 장소입니다.
 
-터미널에서는 프로젝트 루트에서 npm run dev를 실행한다. 기본 주소는 http://127.0.0.1:8765/ 이며 포트가 사용 중이면 콘솔에 표시된 주소를 사용한다. 브라우저는 주소마다 따로 저장하므로 포트가 바뀌면 전에 만든 일정이 보이지 않는다. 설정은 .env.example을 .env로 복사하거나 생성된 .env에 필요한 줄만 추가한다. UI 시연은 START_LOCAL.bat를 사용한다. LOCAL_CATALOG=demo는 명시적 로컬 실행에서만 활성화된다. 변경 후 서버를 재시작한다.
+## 주요 기능
 
-## 내 휴대폰으로 확인하기
+|기능|설명|
+|---|---|
+|여행 탐색|지역과 분류를 차례로 골라 장소를 찾습니다.|
+|지도 탐색|카카오맵에서 장소를 보고, 누르면 바로 상세 정보가 열립니다.|
+|발견|고른 태그, 찜, 최근 본 곳과 비슷한 장소를 추천합니다. 개인 기록은 동의한 회원만 씁니다.|
+|일정 계획|출발 시간, 식사 시간, 영업시간, 이동시간을 계산해 추천 코스를 만듭니다. 순서와 시각은 직접 고칠 수 있습니다.|
+|여행 도우미 라니|"경주에서 도자기 만드는 곳 알려줘" 같은 문장으로 장소를 찾고 일정 초안을 만듭니다.|
+|나들이 지도|여행한 지역의 조각을 모으고 칭호를 얻습니다. 전국 167조각입니다.|
+|리뷰|휴대폰 인증을 마친 회원만 쓸 수 있습니다.|
+|사업자·관리자 화면|사업자는 가게 정보를, 관리자는 장소 승인, 태그, 배너, 회원을 관리합니다.|
 
-1. .env에 PHONE_AUTH_PROVIDER=octomo 와 OCTOMO_API_KEY=발급받은키 를 각 줄에 입력하고 START_LOCAL.bat를 다시 실행한다. 키를 브라우저에 입력하거나 커밋하지 않는다.
-2. PC에서 http://127.0.0.1:8765/phone-test.html 을 연다. 포트가 달라졌다면 주소의 포트도 바꾼다. 이 페이지는 메모리 개발 서버에서만 제공한다.
-3. 본인 번호로 인증을 시작하고 휴대폰 카메라로 QR을 스캔한다. 문자 앱에서 수신 번호 1666-3538과 화면의 일회용 문구를 확인하고 직접 발송한다. 자동 입력이 안 되면 번호와 문구를 직접 입력한다. 문자 비용이 발생할 수 있다.
-4. PC에서 인증 확인을 누른다. 기본 제한은 5분이다. 단독 시험 화면은 가입을 진행하지 않는다. 실제 가입 시에는 가입 화면에서 새 인증을 진행한다. 키가 없으면 인증 성공으로 처리하지 않는다. MySQL 인증에는 서버 전용 PHONE_HASH_SECRET도 지정하고 운영 중에는 유지한다.
+화면은 한국어, 영어, 일본어를 지원하고 휴대폰 크기에도 맞춰집니다.
 
-## 다음 단계인 빈 DB 이식
+## 바로 실행하기
 
-npm run db:empty로 신규 설치 SQL 구조와 빈 상태를 확인한다. npm run db:check로 메모리에서 46,711행과 외래키를 검증한다. 두 명령은 네트워크 연결을 열지 않는다.
+[Node.js](https://nodejs.org) 22.13 이상만 있으면 됩니다. 가상 장소 15곳이 들어 있는 시연판이 열리고, DB나 API 키는 필요 없습니다.
 
-별도의 로컬 MySQL 8.0.16 이상에서만 아래 순서를 사용한다. 기존 DB를 초기화하는 기능은 제공하지 않는다.
+**Windows:** `START_LOCAL.bat`를 두 번 누릅니다.
 
-1. npm install --no-save --package-lock=false mysql2 를 실행한다. .env에서 DB_HOST=127.0.0.1, DB_PORT=전용서버포트, DB_NAME=nadeuri_v4915_test, DB_USER, DB_PASSWORD를 지정한다. 앱 자체는 DB_MODE=memory로 둬도 된다.
-2. npm run db:create 는 이름이 없는 경우에만 새 DB와 47개 테이블, 뷰, 트리거를 만든다. 여기서 멈추면 빈 구조만 남는다. 같은 이름이 이미 있으면 종료한다. DDL은 일괄 롤백되지 않으므로 중간에 실패했다면 먼저 생성 상태를 확인한다.
-3. npm run db:import 는 47개 테이블이 모두 빈 경우에만 정규화 자료를 트랜잭션으로 적재한다. 원본 12,220건이 모두 초안이므로 공개 조회 결과는 0건이다. 로컬 미리보기는 별도로 유지한다.
-4. 신규 구축 SQL과 database/migrations의 기존 4.9.6 전용 SQL을 함께 실행하지 않는다. history는 과거 자료다. db:seed는 읽기 전용이다.
+**macOS, Linux:**
 
-## 검색과 데이터 갱신
+```sh
+DB_MODE=memory LOCAL_CATALOG=demo node apps/api/src/server.js --local-accounts --auto-port
+```
 
-AI 검색 서버의 주소는 .env의 EMBEDDING_API_URL에 적는다. 기본값은 비어 있고 EMBEDDING_TIMEOUT_MS는 5000으로 시작한다. npm run check:ai로 시험한다. 도우미의 자연어 질문을 POST /api/bge/search로 보내고, 주소가 비어 있거나 오류가 발생하면 내장 검색을 쓴다. 자세한 기준은 docs/ai-search.md에 있다.
+터미널에 나온 주소(기본 `http://127.0.0.1:8765`)를 브라우저에서 엽니다. 회원, 사업자, 관리자 화면을 볼 시연 계정은 [로컬 계정 안내](docs/local-accounts.md)에 있습니다. 시연판의 가입 정보와 활동 기록은 서버를 끄면 사라집니다.
 
-Python 3.11 이상과 Node를 사용해 python pipelines/build.py 를 실행하면 data/v21에서 재생성한다. 다른 위치는 FINAL과 QA가 들어 있는 경로를 DATA_DIR에 지정한다. 원본 전체 ZIP은 따로 보관한다. 지오코딩은 자동 실행하지 않는다. 검토 결과가 있을 때만 python pipelines/build.py --approved-coordinates 를 사용한다.
+카카오맵 키가 없으면 지도 자리에 "지도를 표시할 수 없어요."가 나옵니다. 나머지 기능은 그대로 쓸 수 있습니다.
 
-변경 범위와 재검증 방법은 docs/changes-v4.8.2.md에 있다.
+## MySQL로 실행하기
+
+회원, 일정, 예약 기록을 계속 저장하려면 MySQL 8.0.16 이상이 필요합니다. [MySQL 서버 켜기](docs/mysql-setup.md)를 순서대로 따른 뒤 `START_SERVER.bat`를 실행합니다.
+
+- 실제 장소 자료와 사진은 저장소에 없습니다. 따로 받아 넣어야 합니다.
+- 설정은 `.env.example`을 `.env`로 복사해 채웁니다. `.env`는 Git에 올리지 않습니다.
+
+|설정|쓰는 곳|비워 두면|
+|---|---|---|
+|`KAKAO_JS_KEY`|지도 표시|지도가 나오지 않습니다.|
+|`KAKAO_REST_KEY`|자동차 경로, 주소를 좌표로 바꾸기|경로를 직선거리로 추정합니다.|
+|`EMBEDDING_API_URL`|AI 검색 서버 주소|기본 검색이 답합니다.|
+|`OCTOMO_API_KEY`|휴대폰 문자 인증|회원가입을 할 수 없습니다.|
+|`NTS_SERVICE_KEY`|사업자번호 확인(국세청)|자동 확인을 하지 않습니다.|
+
+## 기술과 구조
+
+|구분|사용한 기술|
+|---|---|
+|화면|React 16(클래스 컴포넌트), JavaScript, 직접 작성한 CSS|
+|서버|Node.js 기본 기능. 설치하는 외부 패키지는 `mysql2` 하나|
+|DB|MySQL 8. 테이블 47개, 외래 키 66개|
+|AI 검색|[FastAPI 검색 서버와 라니](ai-server/README.md) · 모델과 실데이터는 별도 준비|
+|외부 연결|카카오맵, 카카오모빌리티, OCTOMO, 국세청|
+
+```mermaid
+flowchart LR
+  U["브라우저 · 회원 · 사업자 · 관리자"] --> S["Node.js 서버"]
+  S --> D[("MySQL")]
+  S -->|"문장 질문, 최대 5초"| A["AI 검색 서버 · FastAPI"]
+  S -->|"경로 · 문자 인증 · 사업자 확인"| X["외부 API"]
+  U -->|"지도 표시"| K["카카오맵"]
+```
+
+```text
+apps/web/       회원 화면
+apps/partner/   사업자 화면
+apps/admin/     관리자 화면
+apps/api/src/   서버(modules/에 기능별로 나눔)
+ai-server/      TOP30 검색과 여행 도우미 라니
+shared/         사업자·관리자 화면의 공통 코드
+database/       DB 구조 SQL과 명세
+data/           시연용 자료와 낱말 사전
+tests/          자동 테스트
+docs/           설명서와 변경 기록
+```
+
+### 발견 탭의 개인화 추천
+
+1. 장소의 태그와 설명글에서 낱말을 뽑습니다.
+2. 드문 낱말일수록 높은 점수를 줍니다(TF-IDF).
+3. 회원의 취향과 장소가 얼마나 비슷한지 계산합니다(코사인 유사도).
+4. 관심 없다고 한 곳과 비슷하면 점수를 낮추고, 비슷한 곳만 이어지지 않게 섞습니다.
+
+발견 탭은 콘텐츠와 회원 취향을 비교합니다. 일정 계획은 영업시간과 이동시간을 반영한 규칙으로 코스를 구성합니다.
+
+### AI 검색이 멈춰도 답합니다
+
+라니에게 문장으로 물으면 AI 서버가 뜻이 가까운 장소를 찾습니다. 웹 서버는 그중 DB에 있고 공개된 곳만 보여 줍니다. AI 서버가 5초 안에 답하지 않거나 오류가 나면 기본 검색이 대신 답합니다. 자세한 약속은 [AI 검색 연결](docs/ai-search.md)에 있습니다.
+
+## 테스트
+
+```sh
+npm test               # 자동 테스트
+npm run eval:search    # 검색 결과 평가
+npm run eval:ui-demo   # 시연판 자료 확인
+npm run lint           # 코드 검사(처음 한 번 eslint를 내려받음)
+```
+
+웹 팀의 2026-12-31 검증 기록에 따르면 v5.0.42에서 `npm test` 973개 중 972개가 통과했고 1개는 건너뛰었습니다. 건너뛴 것은 실제 MySQL이 있어야 하는 테스트입니다.
+
+## 알아 둘 점
+
+- 예약, 주문, 결제는 가상 시연입니다. 돈이 오가지 않으며, 새 예약은 기본으로 닫혀 있습니다.
+- 한 DB에는 서버를 하나만 켤 수 있습니다. 동시 요청 성능은 AI 검색 서버에서 별도로 측정했습니다. 웹 전체의 동시 사용자 성능은 검증하지 않았습니다.
+- 도보, 자전거, 대중교통 경로는 따로 연결하지 않으면 예상 시간만 보여 줍니다.
+- 배포하려면 HTTPS, 사진 사용권 확인, 백업 복원 연습이 더 필요합니다.
+
+## 더 읽을 문서
+
+- [DB 명세](database/nadeuri_v5.0.0_table_spec.md)
+- [이번 버전의 변경 내용](docs/changes-v5.0.42.md)과 [전체 변경 이력](docs/nadeuri-history-v5.0.42.txt)
+- [개발 규칙](AGENTS.md)과 [데이터 규칙](docs/rules-data.md)
+
+---
 
 ## 추천해조의 나들이 개발 기록
 
@@ -184,3 +257,68 @@ flowchart TD
 - **회귀 검사** — 웹은 `npm test`와 `npm run check:ai`, AI 서버는 [후보 제한·중복 검사](ai-server/search/test_filters.py)와 [라니 기본 검사](ai-server/assistant/check.py)를 사용합니다.
 
 다음 검증 과제는 보강에 사용하지 않은 질문으로 검색 품질을 재평가하고, 동시 요청에서 5초 초과 비율을 낮추며, 간접적인 위기 표현과 일반 여행 질문을 구분하는 성능을 따로 측정하는 것입니다.
+
+<details>
+<summary>기존 실행 안내 및 버전별 참고 사항</summary>
+
+### 나들이 v5.0.42
+- START_SERVER.bat: MySQL에 연결한 서버. 처음에는 [MySQL 서버 켜기](docs/mysql-setup.md)를 순서대로 따른다.
+- START_LOCAL.bat: 가상 시연 장소 15건과 로컬 사진·배너
+- START_LOCAL.bat empty: 빈 장소 목록 (명령 창에서 실행)
+- START_LOCAL.bat tags: 시연 장소에 가상의 30일 태그 집계를 더해 인기순을 바로 확인 (명령 창에서 실행)
+- V21 원본, 실데이터 카탈로그, 실데이터 이미지 URL 및 DB 적재 행은 제거됨. 원래 정식 릴리스에는 변경 없음.
+- 기존 회귀 테스트용 fixture 73건(이전 실제 양조장 58건 포함)은 테스트 전용이며 실행 데이터와 분리됨.
+- START_LOCAL.bat는 DB에 연결하지 않는다. MySQL 서버는 회원, 가게, 예약, 일정을 모두 DB에 저장한다.
+- 권한별 로컬 계정: docs/local-accounts.md
+- 검증: npm test / npm run eval:search / npm run eval:ui-demo / npm run db:empty / npm run build / npm run lint(처음 한 번 eslint를 내려받음)
+- npm run eval:real은 정식 V21 검증이므로 이 판에서는 실행 불가(기존 검증 코드는 보존).
+- 배포 ZIP에는 중복 생성물 dist/를 넣지 않는다. START_LOCAL.bat는 소스에서 바로 실행된다. npm start는 자동으로 npm run build를 수행한다.
+- 최근 변경: [일정 카드는 이름만 링크로](docs/changes-v5.0.42.md), [물어본 공예인 곳만 보여 주기](docs/changes-v5.0.41.md), [배율 125% 화면에서도 일정 계획 위쪽을 한 줄로](docs/changes-v5.0.40.md), [지도와 단추를 같은 묶음으로](docs/changes-v5.0.39.md), [이어 물어도 앞 질문에 맞는 곳만](docs/changes-v5.0.38.md), [앞 질문에 이어 묻기](docs/changes-v5.0.37.md), [상담 안내는 직접 말한 때만](docs/changes-v5.0.36.md), [17곳 지도와 다가가는 화면](docs/changes-v5.0.35.md), [일정 계획 위쪽을 한 줄로](docs/changes-v5.0.34.md), [안 쓰는 코드와 겹치는 코드 정리](docs/changes-v5.0.33.md), [분명한 결심을 말하면 상담 안내 보이기](docs/changes-v5.0.32.md), [일정 초안 검수에서 나온 다섯 건](docs/changes-v5.0.31.md), [일정 계획을 화면 가득 채우기](docs/changes-v5.0.30.md), [지역 고르기를 한 화면에](docs/changes-v5.0.28.md), [지역 밖 식당에 지역 적기](docs/changes-v5.0.27.md), [입체 지도에서 하나씩 골라 탐색하기](docs/changes-v5.0.26.md), [식당을 못 넣은 까닭 나누기](docs/changes-v5.0.25.md), [검색이 실패했을 때의 안내와 다시 시도](docs/changes-v5.0.24.md), [초안에서 아직 못 하는 고치기 알려 주기](docs/changes-v5.0.23.md), [가까운 옆 지역 식당 쓰기](docs/changes-v5.0.22.md), [회원가입 뒤에도 도우미 일정 이어 담기](docs/changes-v5.0.21.md), [초안의 식사 시간 안내와 되묻기 뒤의 답 읽기](docs/changes-v5.0.20.md), [프로필 메뉴를 가리지 않는 단추](docs/changes-v5.0.19.md), [새 휘장 그림과 오목한 사진](docs/changes-v5.0.18.md), [도우미 초안의 시각과 사진](docs/changes-v5.0.17.md), [로그인한 뒤 도우미 일정 이어 담기](docs/changes-v5.0.16.md), [상단 프로필의 휘장과 칭호](docs/changes-v5.0.15.md), [도우미 일정을 말로 고치기](docs/changes-v5.0.14.md), [위기 판단, 숙소 찾기, AI 점검 명령](docs/changes-v5.0.13.md), [여행 탐색과 장소 카드 속도](docs/changes-v5.0.12.md), [날짜와 붙여 쓴 지역 읽기](docs/changes-v5.0.11.md), [하루 6곳과 도우미 일정 되묻기](docs/changes-v5.0.10.md), [라니가 AI의 문장으로 답하기](docs/changes-v5.0.9.md), [여행 지역, 동선 정리, 지도 크게 보기](docs/changes-v5.0.8.md), [라니의 말풍선](docs/changes-v5.0.7.md), [일정과 지도 다섯 가지](docs/changes-v5.0.6.md), [전통놀이 질문도 AI 검색](docs/changes-v5.0.5.md), [나들이 지도의 번쩍임](docs/changes-v5.0.4.md), [AI 검색 연결](docs/changes-v5.0.3.md), [휘장과 칭호 고르기](docs/changes-v5.0.2.md), [여행 도우미 접기](docs/changes-v5.0.1.md), [MySQL에 저장하는 서버](docs/changes-v5.0.0.md), [일정 계획의 방문 시각과 순서](docs/changes-v4.9.17.md), [리뷰 5점 만점](docs/changes-v4.9.16.md), [액티비티 메뉴와 태그 한 줄](docs/changes-v4.9.15.md), [나들이 지도](docs/changes-v4.9.14.md), [홈의 내 주변 찾기](docs/changes-v4.9.13.md), [여행 도우미 라니](docs/changes-v4.9.12.md), [안내창, 스위치, 매칭도, 태그 인기순, 닉네임 제한](docs/changes-v4.9.11.md), [계정 혼입과 동의 철회 오류 수정](docs/changes-v4.9.10.md), [늦은 응답과 조건 변경 오류 수정, 구조 정리](docs/changes-v4.9.9.md), [탈퇴 뒤 일정 재생성과 경로 조회 오류 수정](docs/changes-v4.9.8.md), [지도 탐색과 일정 계획 오류 수정](docs/changes-v4.9.7.md), [태그 저장과 동의 분리](docs/changes-v4.9.6.md), [주간 행동 통계와 철회 시 삭제](docs/changes-v4.9.5.md), [관리자용 장소별 행동 통계](docs/changes-v4.9.4.md), [동의와 탈퇴 처리 보완](docs/changes-v4.9.3.md), [서버 부하와 개인화 동의](docs/changes-v4.9.2.md), [추천 갱신과 기록 처리](docs/changes-v4.9.1.md), [발견 탭 속도와 추천 정리](docs/changes-v4.9.0.md), [검증 도구와 이전 SQL 복원](docs/changes-v4.8.9.md), [파일 정리](docs/changes-v4.8.8.md), [일정 계산과 사진 없는 화면](docs/changes-v4.8.7.md), [전체 업데이트 이력](docs/nadeuri-history-v5.0.41.txt)
+- DB: database/의 v5.0.0 SQL과 명세서를 쓴다. 기존 v4.9.15 DB에는 백업 후 migrations/migrate_v4.9.15_to_v5.0.0.sql을 한 번 적용한다.
+- 아래는 정식판의 기존 참고 설명이며 이 판 실행에는 위 내용 우선.
+
+### 나들이 시연판 안내
+
+실데이터의 원본 사진 URL을 로컬 장소 카드와 상세 갤러리에 연결했다. 사진 파일을 프로젝트에 저장하지 않는다. 상세 경로와 공개 정책은 docs/changes-v4.8.6.md를 참고한다.
+
+회원가입 화면의 문자 인증과 로컬 테스트 계정을 수정했다. 실행과 계정은 [로컬 안내](docs/local-accounts.md), 검증 범위는 [변경 보고서](docs/changes-v4.8.5.md)를 참고한다. 신규 DB용 SQL과 명세는 v5.0.0을 쓴다.
+Node.js 22.13 이상을 설치하고 ZIP 전체를 새 폴더에 푼다. 기존 프로젝트의 .env를 통째로 복사하지 않는다. START_LOCAL.bat에는 npm install이나 Python, MySQL이 필요 없다.
+
+#### Windows에서 시작하기
+
+|실행 파일|시작 상태|
+|---|---|
+|START_LOCAL.bat|시연 장소 15건만 로드|
+|START_LOCAL.bat empty|메모리의 장소와 기본 태그 0건으로 시작|
+
+두 모드 모두 DB를 지우거나 연결하지 않는다. 새 폴더에서 빈 상태를 시험하면 이전 브라우저 저장값과 로컬 관리자 편집 파일의 영향을 줄일 수 있다. 브라우저 상태는 시크릿 창으로 분리한다. 메모리의 가입 및 활동 데이터는 서버를 끄면 사라진다.  두 방식 모두 테스트 계정 4개를 제공한다.
+
+터미널에서는 프로젝트 루트에서 npm run dev를 실행한다. 기본 주소는 http://127.0.0.1:8765/ 이며 포트가 사용 중이면 콘솔에 표시된 주소를 사용한다. 브라우저는 주소마다 따로 저장하므로 포트가 바뀌면 전에 만든 일정이 보이지 않는다. 설정은 .env.example을 .env로 복사하거나 생성된 .env에 필요한 줄만 추가한다. UI 시연은 START_LOCAL.bat를 사용한다. LOCAL_CATALOG=demo는 명시적 로컬 실행에서만 활성화된다. 변경 후 서버를 재시작한다.
+
+#### 내 휴대폰으로 확인하기
+
+1. .env에 PHONE_AUTH_PROVIDER=octomo 와 OCTOMO_API_KEY=발급받은키 를 각 줄에 입력하고 START_LOCAL.bat를 다시 실행한다. 키를 브라우저에 입력하거나 커밋하지 않는다.
+2. PC에서 http://127.0.0.1:8765/phone-test.html 을 연다. 포트가 달라졌다면 주소의 포트도 바꾼다. 이 페이지는 메모리 개발 서버에서만 제공한다.
+3. 본인 번호로 인증을 시작하고 휴대폰 카메라로 QR을 스캔한다. 문자 앱에서 수신 번호 1666-3538과 화면의 일회용 문구를 확인하고 직접 발송한다. 자동 입력이 안 되면 번호와 문구를 직접 입력한다. 문자 비용이 발생할 수 있다.
+4. PC에서 인증 확인을 누른다. 기본 제한은 5분이다. 단독 시험 화면은 가입을 진행하지 않는다. 실제 가입 시에는 가입 화면에서 새 인증을 진행한다. 키가 없으면 인증 성공으로 처리하지 않는다. MySQL 인증에는 서버 전용 PHONE_HASH_SECRET도 지정하고 운영 중에는 유지한다.
+
+#### 다음 단계인 빈 DB 이식
+
+npm run db:empty로 신규 설치 SQL 구조와 빈 상태를 확인한다. npm run db:check로 메모리에서 46,711행과 외래키를 검증한다. 두 명령은 네트워크 연결을 열지 않는다.
+
+별도의 로컬 MySQL 8.0.16 이상에서만 아래 순서를 사용한다. 기존 DB를 초기화하는 기능은 제공하지 않는다.
+
+1. npm install --no-save --package-lock=false mysql2 를 실행한다. .env에서 DB_HOST=127.0.0.1, DB_PORT=전용서버포트, DB_NAME=nadeuri_v4915_test, DB_USER, DB_PASSWORD를 지정한다. 앱 자체는 DB_MODE=memory로 둬도 된다.
+2. npm run db:create 는 이름이 없는 경우에만 새 DB와 47개 테이블, 뷰, 트리거를 만든다. 여기서 멈추면 빈 구조만 남는다. 같은 이름이 이미 있으면 종료한다. DDL은 일괄 롤백되지 않으므로 중간에 실패했다면 먼저 생성 상태를 확인한다.
+3. npm run db:import 는 47개 테이블이 모두 빈 경우에만 정규화 자료를 트랜잭션으로 적재한다. 원본 12,220건이 모두 초안이므로 공개 조회 결과는 0건이다. 로컬 미리보기는 별도로 유지한다.
+4. 신규 구축 SQL과 database/migrations의 기존 4.9.6 전용 SQL을 함께 실행하지 않는다. history는 과거 자료다. db:seed는 읽기 전용이다.
+
+#### 검색과 데이터 갱신
+
+AI 검색 서버의 주소는 .env의 EMBEDDING_API_URL에 적는다. 기본값은 비어 있고 EMBEDDING_TIMEOUT_MS는 5000으로 시작한다. npm run check:ai로 시험한다. 도우미의 자연어 질문을 POST /api/bge/search로 보내고, 주소가 비어 있거나 오류가 발생하면 내장 검색을 쓴다. 자세한 기준은 docs/ai-search.md에 있다.
+
+Python 3.11 이상과 Node를 사용해 python pipelines/build.py 를 실행하면 data/v21에서 재생성한다. 다른 위치는 FINAL과 QA가 들어 있는 경로를 DATA_DIR에 지정한다. 원본 전체 ZIP은 따로 보관한다. 지오코딩은 자동 실행하지 않는다. 검토 결과가 있을 때만 python pipelines/build.py --approved-coordinates 를 사용한다.
+
+변경 범위와 재검증 방법은 docs/changes-v4.8.2.md에 있다.
+
+</details>
